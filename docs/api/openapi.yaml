@@ -1,0 +1,680 @@
+openapi: 3.1.0
+info:
+  title: Riggisa Parfume Secrète API
+  version: 1.0.0
+  description: >-
+    RESTful API v1 untuk aplikasi lelang parfum sealed-bid Riggisa Parfume
+    Secrète. Menyediakan operasi CRUD untuk resource Auction dan pembacaan
+    relasi penawaran (Bid) dengan validasi Zod dan format galat Problem Details
+    RFC 9457.
+  license:
+    name: MIT
+    identifier: MIT
+servers:
+  - url: /api/v1
+    description: Endpoint API v1 (Next.js App Router)
+security: []
+tags:
+  - name: Auctions
+    description: Operasi koleksi dan detail entitas lelang parfum (Auction).
+  - name: Bids
+    description: Pembacaan data penawaran (Bid) yang berelasi dengan Auction.
+
+paths:
+  /auctions:
+    get:
+      operationId: listAuctions
+      summary: Daftar lelang parfum dengan paginasi dan filter
+      description: >-
+        Mengambil daftar lelang parfum menggunakan transaksi atomik Prisma
+        (findMany dan count) dengan dukungan paginasi (batas maksimal 50),
+        filter tahap lelang, pencarian teks, filter rumah parfum, dan pengurutan.
+      tags:
+        - Auctions
+      parameters:
+        - name: page
+          in: query
+          description: Nomor halaman (bilangan bulat minimal 1).
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: limit
+          in: query
+          description: Jumlah data per halaman (1 hingga maksimal 50).
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 10
+        - name: stage
+          in: query
+          description: Filter berdasarkan tahap lelang.
+          required: false
+          schema:
+            type: string
+            enum:
+              - ALL
+              - COMMIT
+              - REVEAL
+              - COMPLETED
+            default: ALL
+        - name: search
+          in: query
+          description: Kata kunci pencarian pada judul, rumah parfum, atau deskripsi.
+          required: false
+          schema:
+            type: string
+            maxLength: 100
+        - name: perfumeHouse
+          in: query
+          description: Filter nama rumah parfum (pencarian parsial case-insensitive).
+          required: false
+          schema:
+            type: string
+            maxLength: 100
+        - name: sortBy
+          in: query
+          description: Urutan hasil daftar lelang.
+          required: false
+          schema:
+            type: string
+            enum:
+              - newest
+              - price_asc
+              - price_desc
+              - ending_soon
+            default: newest
+      responses:
+        "200":
+          description: Daftar lelang berhasil diambil.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuctionListResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
+    post:
+      operationId: createAuction
+      summary: Buat lelang parfum baru
+      description: >-
+        Memvalidasi payload JSON menggunakan Zod dan membuat entitas Auction
+        baru di PostgreSQL. Mengembalikan status 201 Created beserta header
+        Location.
+      tags:
+        - Auctions
+      requestBody:
+        required: true
+        description: Data lelang parfum baru.
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateAuctionInput"
+      responses:
+        "201":
+          description: Lelang parfum baru berhasil dibuat.
+          headers:
+            Location:
+              description: URI relatif resource lelang yang baru dibuat.
+              schema:
+                type: string
+                example: /api/v1/auctions/1
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuctionItemResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "422":
+          $ref: "#/components/responses/UnprocessableContent"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
+  /auctions/{id}:
+    parameters:
+      - $ref: "#/components/parameters/AuctionId"
+    get:
+      operationId: getAuctionById
+      summary: Ambil detail satu lelang parfum
+      description: Mengembalikan rincian satu entitas Auction berdasarkan ID integer positif.
+      tags:
+        - Auctions
+      responses:
+        "200":
+          description: Detail lelang ditemukan.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuctionItemResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
+    patch:
+      operationId: updateAuction
+      summary: Perbarui sebagian atribut lelang parfum
+      description: >-
+        Memperbarui satu atau lebih atribut lelang secara parsial. Payload
+        kosong ({}) ditolak dengan 422 Unprocessable Content. Metode PUT tidak
+        disediakan.
+      tags:
+        - Auctions
+      requestBody:
+        required: true
+        description: Atribut lelang yang ingin diperbarui (minimal 1 field).
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PatchAuctionInput"
+      responses:
+        "200":
+          description: Data lelang berhasil diperbarui.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuctionItemResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/UnprocessableContent"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
+    delete:
+      operationId: deleteAuction
+      summary: Hapus lelang parfum
+      description: >-
+        Menghapus entitas lelang berdasarkan ID. Mengembalikan 409 Conflict jika
+        lelang masih memiliki relasi penawaran (Bid), atau 204 No Content tanpa
+        body bila penghapusan berhasil.
+      tags:
+        - Auctions
+      responses:
+        "204":
+          description: Lelang berhasil dihapus (respons tanpa body).
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
+  /auctions/{id}/bids:
+    parameters:
+      - $ref: "#/components/parameters/AuctionId"
+    get:
+      operationId: listAuctionBids
+      summary: Daftar penawaran (bid) pada lelang tertentu
+      description: >-
+        Mengambil koleksi entitas Bid yang berelasi dengan Auction tertentu.
+        Nominal terungkap (revealedAmount) dan nonce hanya ditampilkan sesuai
+        tahap sealed-bid.
+      tags:
+        - Bids
+      responses:
+        "200":
+          description: Daftar penawaran milik lelang berhasil diambil.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuctionBidsResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
+components:
+  parameters:
+    AuctionId:
+      name: id
+      in: path
+      required: true
+      description: ID numerik positif milik resource Auction.
+      schema:
+        type: integer
+        minimum: 1
+
+  schemas:
+    AuctionStage:
+      type: string
+      description: Tahap siklus hidup lelang sealed-bid.
+      enum:
+        - COMMIT
+        - REVEAL
+        - COMPLETED
+
+    BidStatus:
+      type: string
+      description: Status penawaran sealed-bid.
+      enum:
+        - COMMITTED
+        - REVEALED
+        - TAMPERED_REJECTED
+
+    AuctionWinner:
+      type: object
+      required:
+        - id
+        - username
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+
+    Auction:
+      type: object
+      required:
+        - id
+        - title
+        - perfumeHouse
+        - bottleYear
+        - concentration
+        - volumeMl
+        - description
+        - topNotes
+        - heartNotes
+        - baseNotes
+        - imageUrl
+        - startingPrice
+        - currentStage
+        - commitEndTime
+        - revealEndTime
+        - winnerId
+        - winningBidAmount
+        - winningBidHash
+        - createdAt
+        - winner
+        - bidCount
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+          minLength: 3
+          maxLength: 150
+        perfumeHouse:
+          type: string
+          minLength: 2
+          maxLength: 100
+        bottleYear:
+          type: string
+          maxLength: 100
+        concentration:
+          type: string
+          maxLength: 100
+        volumeMl:
+          type: integer
+          minimum: 1
+          maximum: 1000
+        description:
+          type: string
+          minLength: 10
+          maxLength: 2000
+        topNotes:
+          type: string
+          maxLength: 300
+        heartNotes:
+          type: string
+          maxLength: 300
+        baseNotes:
+          type: string
+          maxLength: 300
+        imageUrl:
+          type: string
+          maxLength: 500
+        startingPrice:
+          type: integer
+          minimum: 1
+          maximum: 10000000000000
+        currentStage:
+          $ref: "#/components/schemas/AuctionStage"
+        commitEndTime:
+          type: string
+          format: date-time
+        revealEndTime:
+          type: string
+          format: date-time
+        winnerId:
+          type:
+            - integer
+            - "null"
+        winningBidAmount:
+          type:
+            - integer
+            - "null"
+        winningBidHash:
+          type:
+            - string
+            - "null"
+        createdAt:
+          type: string
+          format: date-time
+        winner:
+          oneOf:
+            - $ref: "#/components/schemas/AuctionWinner"
+            - type: "null"
+        bidCount:
+          type: integer
+          minimum: 0
+
+    CreateAuctionInput:
+      type: object
+      required:
+        - title
+        - perfumeHouse
+        - description
+        - startingPrice
+      properties:
+        title:
+          type: string
+          minLength: 3
+          maxLength: 150
+          example: Maison Francis Kurkdjian Oud Satin Mood Extrait
+        perfumeHouse:
+          type: string
+          minLength: 2
+          maxLength: 100
+          example: Maison Francis Kurkdjian
+        bottleYear:
+          type: string
+          maxLength: 100
+          default: Limited Edition
+        concentration:
+          type: string
+          maxLength: 100
+          default: Extrait de Parfum
+        volumeMl:
+          type: integer
+          minimum: 1
+          maximum: 1000
+          default: 50
+        description:
+          type: string
+          minLength: 10
+          maxLength: 2000
+          example: Edisi kolektor dengan aroma mawar Damaskus, violet, dan oud Laos.
+        topNotes:
+          type: string
+          maxLength: 300
+          default: Bergamot, Citrus
+        heartNotes:
+          type: string
+          maxLength: 300
+          default: Floral, Jasmin
+        baseNotes:
+          type: string
+          maxLength: 300
+          default: Sandalwood, Amber
+        imageUrl:
+          type:
+            - string
+            - "null"
+          maxLength: 500
+          description: Path lokal (misal /products/parfum.png) atau URL http/https yang valid.
+        startingPrice:
+          type: integer
+          minimum: 1
+          maximum: 10000000000000
+          example: 4500000
+        commitDurationHours:
+          type: number
+          exclusiveMinimum: 0
+          maximum: 720
+          default: 2
+        revealDurationHours:
+          type: number
+          exclusiveMinimum: 0
+          maximum: 720
+          default: 2
+
+    PatchAuctionInput:
+      type: object
+      minProperties: 1
+      description: Minimal satu field wajib dikirim untuk pembaruan parsial.
+      properties:
+        title:
+          type: string
+          minLength: 3
+          maxLength: 150
+        perfumeHouse:
+          type: string
+          minLength: 2
+          maxLength: 100
+        bottleYear:
+          type: string
+          minLength: 1
+          maxLength: 100
+        concentration:
+          type: string
+          minLength: 1
+          maxLength: 100
+        volumeMl:
+          type: integer
+          minimum: 1
+          maximum: 1000
+        description:
+          type: string
+          minLength: 10
+          maxLength: 2000
+        topNotes:
+          type: string
+          minLength: 1
+          maxLength: 300
+        heartNotes:
+          type: string
+          minLength: 1
+          maxLength: 300
+        baseNotes:
+          type: string
+          minLength: 1
+          maxLength: 300
+        imageUrl:
+          type: string
+          maxLength: 500
+        startingPrice:
+          type: integer
+          minimum: 1
+          maximum: 10000000000000
+        currentStage:
+          $ref: "#/components/schemas/AuctionStage"
+        commitEndTime:
+          type: string
+          format: date-time
+        revealEndTime:
+          type: string
+          format: date-time
+
+    Bid:
+      type: object
+      required:
+        - id
+        - auctionId
+        - userId
+        - username
+        - commitmentHash
+        - status
+        - revealedAmount
+        - revealedNonce
+        - committedAt
+        - revealedAt
+      properties:
+        id:
+          type: integer
+        auctionId:
+          type: integer
+        userId:
+          type: integer
+        username:
+          type:
+            - string
+            - "null"
+        commitmentHash:
+          type: string
+          minLength: 64
+          maxLength: 64
+        status:
+          $ref: "#/components/schemas/BidStatus"
+        revealedAmount:
+          type:
+            - integer
+            - "null"
+        revealedNonce:
+          type:
+            - string
+            - "null"
+        committedAt:
+          type: string
+          format: date-time
+        revealedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+
+    PaginationMeta:
+      type: object
+      required:
+        - page
+        - limit
+        - total
+        - totalPages
+      properties:
+        page:
+          type: integer
+          minimum: 1
+        limit:
+          type: integer
+          minimum: 1
+          maximum: 50
+        total:
+          type: integer
+          minimum: 0
+        totalPages:
+          type: integer
+          minimum: 0
+
+    AuctionBidsMeta:
+      type: object
+      required:
+        - auctionId
+        - auctionTitle
+        - currentStage
+        - total
+      properties:
+        auctionId:
+          type: integer
+        auctionTitle:
+          type: string
+        currentStage:
+          $ref: "#/components/schemas/AuctionStage"
+        total:
+          type: integer
+          minimum: 0
+
+    AuctionListResponse:
+      type: object
+      required:
+        - data
+        - meta
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Auction"
+        meta:
+          $ref: "#/components/schemas/PaginationMeta"
+
+    AuctionItemResponse:
+      type: object
+      required:
+        - data
+      properties:
+        data:
+          $ref: "#/components/schemas/Auction"
+
+    AuctionBidsResponse:
+      type: object
+      required:
+        - data
+        - meta
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Bid"
+        meta:
+          $ref: "#/components/schemas/AuctionBidsMeta"
+
+    ProblemDetails:
+      type: object
+      required:
+        - type
+        - title
+        - status
+        - detail
+      properties:
+        type:
+          type: string
+          example: about:blank
+        title:
+          type: string
+          example: Bad Request
+        status:
+          type: integer
+          example: 400
+        detail:
+          type: string
+          example: Body permintaan harus berupa JSON yang valid.
+        errors:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string
+
+  responses:
+    BadRequest:
+      description: Permintaan tidak valid (malformed JSON, parameter ID atau query invalid).
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/ProblemDetails"
+    NotFound:
+      description: Resource tidak ditemukan.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/ProblemDetails"
+    Conflict:
+      description: Konflik integritas relasi data (lelang masih memiliki bid terkait).
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/ProblemDetails"
+    UnprocessableContent:
+      description: Payload JSON valid tetapi gagal validasi skema Zod.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/ProblemDetails"
+    InternalServerError:
+      description: Kesalahan tak terduga pada server atau basis data.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/ProblemDetails"
