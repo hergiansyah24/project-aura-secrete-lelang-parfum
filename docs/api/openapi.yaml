@@ -19,6 +19,8 @@ tags:
     description: Operasi koleksi dan detail entitas lelang parfum (Auction).
   - name: Bids
     description: Pembacaan data penawaran (Bid) yang berelasi dengan Auction.
+  - name: Cuaca
+    description: Proxy layanan cuaca eksternal (Open-Meteo).
 
 paths:
   /auctions:
@@ -236,6 +238,31 @@ paths:
           $ref: "#/components/responses/NotFound"
         "500":
           $ref: "#/components/responses/InternalServerError"
+
+  /cuaca:
+    get:
+      operationId: ambilCuaca
+      summary: Ambil informasi cuaca terkini
+      description: >-
+        Mengambil suhu terkini dan waktu pengukuran dari layanan eksternal
+        Open-Meteo melalui proxy server-side.
+      tags:
+        - Cuaca
+      responses:
+        "200":
+          description: Data cuaca berhasil diambil.
+          headers:
+            Cache-Control:
+              description: Menandakan respons tidak disimpan di cache.
+              schema:
+                type: string
+                example: no-store
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Cuaca"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 
 components:
   parameters:
@@ -620,6 +647,19 @@ components:
         meta:
           $ref: "#/components/schemas/AuctionBidsMeta"
 
+    Cuaca:
+      type: object
+      required:
+        - suhuC
+        - waktu
+      properties:
+        suhuC:
+          type: number
+          example: 31.2
+        waktu:
+          type: string
+          example: "2026-10-16T15:30"
+
     ProblemDetails:
       type: object
       required:
@@ -674,6 +714,12 @@ components:
             $ref: "#/components/schemas/ProblemDetails"
     InternalServerError:
       description: Kesalahan tak terduga pada server atau basis data.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/ProblemDetails"
+    ServiceUnavailable:
+      description: Layanan cuaca eksternal tidak dapat dijangkau.
       content:
         application/problem+json:
           schema:

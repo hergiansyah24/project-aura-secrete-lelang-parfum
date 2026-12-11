@@ -1,0 +1,171 @@
+import { NextRequest, NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
+import type { Prisma } from "@/generated/prisma/client";
+import { prisma } from "@/lib/prisma";
+import { syncAuctionStages } from "@/lib/auction-sync";
+import { serializeAuction } from "@/lib/api/auction";
+import {
+  hasPrismaErrorCode,
+  parseJsonBody,
+  parsePositiveIntId,
+  problem,
+  validationProblem,
+} from "@/lib/api/problem";
+import { patchAuctionSchema } from "@/schema";
+
+type RouteContext = {
+  params: Promise<{ id: string }>;
+};
+
+const AUCTION_INCLUDE = {
+  winner: {
+    select: {
+      id: true,
+      username: true,
+    },
+  },
+  _count: {
+    select: {
+      bids: true,
+    },
+  },
+} as const;
+
+export async function GET(_req: NextRequest, { params }: RouteContext) {
+  try {
+    const { id: rawId } = await params;
+    const parsedId = parsePositiveIntId(rawId, "ID lelang");
+    if (!parsedId.ok) {
+      return parsedId.response;
+    }
+
+    await syncAuctionStages();
+
+    const auction = await prisma.auction.findUnique({
+      where: { id: parsedId.id },
+      include: AUCTION_INCLUDE,
+    });
+
+    if (!auction) {
+      return problem(404, `Lelang dengan ID ${parsedId.id} tidak ditemukan.`);
+    }
+
+    return NextResponse.json({
+      data: serializeAuction(auction),
+    });
+  } catch (error) {
+    console.error("GET /api/v1/auctions/[id] error:", error);
+    return problem(500, "Gagal mengambil detail lelang.");
+  }
+}
+
+export async function PATCH(req: NextRequest, { params }: RouteContext) {
+  try {
+    const { id: rawId } = await params;
+    const parsedId = parsePositiveIntId(rawId, "ID lelang");
+    if (!parsedId.ok) {
+      return parsedId.response;
+    }
+
+    const bodyResult = await parseJsonBody(req);
+    if (!bodyResult.ok) {
+      return bodyResult.response;
+    }
+
+    const parsed = patchAuctionSchema.safeParse(bodyResult.data);
+    if (!parsed.success) {
+      return validationProblem(
+        parsed.error,
+        422,
+        "Data pembaruan lelang tidak lolos validasi."
+      );
+    }
+
+    const { startingPrice, ...rest } = parsed.data;
+    const data: Prisma.AuctionUpdateInput = {
+      ...rest,
+      ...(startingPrice !== undefined
+        ? { startingPrice: BigInt(startingPrice) }
+        : {}),
+    };
+
+    const updated = await prisma.auction.update({
+      where: { id: parsedId.id },
+      data,
+      include: AUCTION_INCLUDE,
+    });
+
+    revalidateTag("auctions", "max");
+
+    return NextResponse.json({
+      data: serializeAuction(updated),
+    });
+  } catch (error) {
+    if (hasPrismaErrorCode(error, "P2025")) {
+      const { id: rawId } = await params;
+      return problem(404, `Lelang dengan ID ${rawId} tidak ditemukan.`);
+    }
+
+    console.error("PATCH /api/v1/auctions/[id] error:", error);
+    return problem(500, "Gagal memperbarui data lelang.");
+  }
+}
+
+export async function DELETE(_req: NextRequest, { params }: RouteContext) {
+  try {
+    const { id: rawId } = await params;
+    const parsedId = parsePositiveIntId(rawId, "ID lelang");
+    if (!parsedId.ok) {
+      return parsedId.response;
+    }
+
+    // Meskipun relasi Bid -> Auction memakai onDelete: Cascade di schema Prisma,
+    // penghapusan ditolak dengan 409 Conflict jika masih ada bid agar jejak lelang terjaga.
+    const existing = await prisma.auction.findUnique({
+      where: { id: parsedId.id },
+      select: {
+        id: true,
+        _count: {
+          select: {
+            bids: true,
+          },
+        },
+      },
+    });
+
+    if (!existing) {
+      return problem(404, `Lelang dengan ID ${parsedId.id} tidak ditemukan.`);
+    }
+
+    if (existing._count.bids > 0) {
+      return problem(
+        409,
+        `Lelang ${parsedId.id} masih memiliki ${existing._count.bids} penawaran (bid) dan tidak dapat dihapus.`
+      );
+    }
+
+    await prisma.auction.delete({
+      where: { id: parsedId.id },
+    });
+
+    revalidateTag("auctions", "max");
+
+    return new NextResponse(null, { status: 204 });
+  } catch (error) {
+    if (hasPrismaErrorCode(error, "P2003")) {
+      const { id: rawId } = await params;
+      return problem(
+        409,
+        `Lelang ${rawId} tidak dapat dihapus karena masih terhubung dengan data lain.`
+      );
+    }
+
+    if (hasPrismaErrorCode(error, "P2025")) {
+      const { id: rawId } = await params;
+      return problem(404, `Lelang dengan ID ${rawId} tidak ditemukan.`);
+    }
+
+    console.error("DELETE /api/v1/auctions/[id] error:", error);
+    return problem(500, "Gagal menghapus data lelang.");
+  }
+}
