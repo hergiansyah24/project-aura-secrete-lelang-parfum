@@ -22,22 +22,77 @@ enum BidStatus {
 
 model User {
   id                  Int        @id @default(autoincrement())
-  username            String     @unique @db.VarChar(100)
+  name                String     @default("")
+  username            String?    @unique @db.VarChar(100)
   email               String     @unique @db.VarChar(255)
-  passwordHash        String     @map("password_hash") @db.VarChar(255)
-  role                String     @default("bidder") @db.VarChar(20)
+  emailVerified       Boolean    @default(false)
+  image               String?
+  passwordHash        String?    @map("password_hash") @db.VarChar(255)
+  role                String     @default("PENGGUNA") @db.VarChar(20)
   fullNameEncrypted   String?    @map("full_name_encrypted") @db.Text
   phoneEncrypted      String?    @map("phone_encrypted") @db.Text
   addressEncrypted    String?    @map("address_encrypted") @db.Text
   isFlagged           Boolean    @default(false) @map("is_flagged")
   flagReason          String?    @map("flag_reason") @db.Text
   createdAt           DateTime   @default(now()) @map("created_at")
+  updatedAt           DateTime   @default(now()) @updatedAt
 
   bids                Bid[]
   wonAuctions         Auction[]  @relation("AuctionWinner")
+  ownedAuctions       Auction[]  @relation("AuctionOwner")
   auditLogs           AuditLog[]
+  sessions            Session[]
+  accounts            Account[]
 
   @@map("users")
+}
+
+model Session {
+  id        Int      @id @default(autoincrement())
+  expiresAt DateTime
+  token     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([token])
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    Int       @id @default(autoincrement())
+  accountId             String
+  providerId            String
+  userId                Int
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         Int      @id @default(autoincrement())
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
 }
 
 model Auction {
@@ -57,13 +112,16 @@ model Auction {
   commitEndTime     DateTime     @map("commit_end_time")
   revealEndTime     DateTime     @map("reveal_end_time")
   winnerId          Int?         @map("winner_id")
+  userId            Int?         @map("user_id")
   winningBidAmount  BigInt?      @map("winning_bid_amount")
   winningBidHash    String?      @map("winning_bid_hash") @db.VarChar(64)
   createdAt         DateTime     @default(now()) @map("created_at")
 
   bids              Bid[]
   winner            User?        @relation("AuctionWinner", fields: [winnerId], references: [id], onDelete: SetNull)
+  owner             User?        @relation("AuctionOwner", fields: [userId], references: [id], onDelete: Cascade)
 
+  @@index([userId])
   @@map("auctions")
 }
 

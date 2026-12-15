@@ -1,8 +1,36 @@
 import bcrypt from "bcryptjs";
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
+import { betterAuth } from "better-auth";
+import { prismaAdapter } from "better-auth/adapters/prisma";
+import { nextCookies } from "better-auth/next-js";
 import { prisma } from "./prisma";
 import { unstable_rethrow } from "next/navigation";
+
+export const auth = betterAuth({
+  database: prismaAdapter(prisma, { provider: "postgresql" }),
+  emailAndPassword: {
+    enabled: true,
+    minPasswordLength: 8,
+    maxPasswordLength: 128,
+  },
+  user: {
+    additionalFields: {
+      role: {
+        type: ["PENGGUNA", "ADMIN"],
+        required: false,
+        defaultValue: "PENGGUNA",
+        input: false, // tidak dapat diisi dari body pendaftaran
+      },
+    },
+  },
+  advanced: {
+    database: {
+      generateId: "serial",
+    },
+  },
+  plugins: [nextCookies()], // wajib plugin terakhir
+});
 
 const jwtSecretValue = process.env.JWT_SECRET;
 
@@ -83,6 +111,7 @@ export async function getCurrentUser(): Promise<SessionUser | null> {
       },
       select: {
         id: true,
+        name: true,
         username: true,
         email: true,
         role: true,
@@ -95,7 +124,7 @@ export async function getCurrentUser(): Promise<SessionUser | null> {
 
     return {
       id: user.id,
-      username: user.username,
+      username: user.username ?? user.name,
       email: user.email,
       role: user.role as "admin" | "bidder",
       isFlagged: user.isFlagged,

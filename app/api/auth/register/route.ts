@@ -131,7 +131,7 @@ export async function POST(req: NextRequest) {
 
     const token = await signSessionToken({
       userId: newUser.id,
-      username: newUser.username,
+      username: newUser.username ?? sanitizedUsername,
       email: newUser.email,
       role: "bidder",
     });

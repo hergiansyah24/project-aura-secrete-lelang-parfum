@@ -31,6 +31,7 @@ export type AuctionAvgAggregateOutputType = {
   volumeMl: number | null
   startingPrice: number | null
   winnerId: number | null
+  userId: number | null
   winningBidAmount: number | null
 }
 
@@ -39,6 +40,7 @@ export type AuctionSumAggregateOutputType = {
   volumeMl: number | null
   startingPrice: bigint | null
   winnerId: number | null
+  userId: number | null
   winningBidAmount: bigint | null
 }
 
@@ -59,6 +61,7 @@ export type AuctionMinAggregateOutputType = {
   commitEndTime: Date | null
   revealEndTime: Date | null
   winnerId: number | null
+  userId: number | null
   winningBidAmount: bigint | null
   winningBidHash: string | null
   createdAt: Date | null
@@ -81,6 +84,7 @@ export type AuctionMaxAggregateOutputType = {
   commitEndTime: Date | null
   revealEndTime: Date | null
   winnerId: number | null
+  userId: number | null
   winningBidAmount: bigint | null
   winningBidHash: string | null
   createdAt: Date | null
@@ -103,6 +107,7 @@ export type AuctionCountAggregateOutputType = {
   commitEndTime: number
   revealEndTime: number
   winnerId: number
+  userId: number
   winningBidAmount: number
   winningBidHash: number
   createdAt: number
@@ -115,6 +120,7 @@ export type AuctionAvgAggregateInputType = {
   volumeMl?: true
   startingPrice?: true
   winnerId?: true
+  userId?: true
   winningBidAmount?: true
 }
 
@@ -123,6 +129,7 @@ export type AuctionSumAggregateInputType = {
   volumeMl?: true
   startingPrice?: true
   winnerId?: true
+  userId?: true
   winningBidAmount?: true
 }
 
@@ -143,6 +150,7 @@ export type AuctionMinAggregateInputType = {
   commitEndTime?: true
   revealEndTime?: true
   winnerId?: true
+  userId?: true
   winningBidAmount?: true
   winningBidHash?: true
   createdAt?: true
@@ -165,6 +173,7 @@ export type AuctionMaxAggregateInputType = {
   commitEndTime?: true
   revealEndTime?: true
   winnerId?: true
+  userId?: true
   winningBidAmount?: true
   winningBidHash?: true
   createdAt?: true
@@ -187,6 +196,7 @@ export type AuctionCountAggregateInputType = {
   commitEndTime?: true
   revealEndTime?: true
   winnerId?: true
+  userId?: true
   winningBidAmount?: true
   winningBidHash?: true
   createdAt?: true
@@ -296,6 +306,7 @@ export type AuctionGroupByOutputType = {
   commitEndTime: Date
   revealEndTime: Date
   winnerId: number | null
+  userId: number | null
   winningBidAmount: bigint | null
   winningBidHash: string | null
   createdAt: Date
@@ -341,11 +352,13 @@ export type AuctionWhereInput = {
   commitEndTime?: Prisma.DateTimeFilter<"Auction"> | Date | string
   revealEndTime?: Prisma.DateTimeFilter<"Auction"> | Date | string
   winnerId?: Prisma.IntNullableFilter<"Auction"> | number | null
+  userId?: Prisma.IntNullableFilter<"Auction"> | number | null
   winningBidAmount?: Prisma.BigIntNullableFilter<"Auction"> | bigint | number | null
   winningBidHash?: Prisma.StringNullableFilter<"Auction"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Auction"> | Date | string
   bids?: Prisma.BidListRelationFilter
   winner?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  owner?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }
 
 export type AuctionOrderByWithRelationInput = {
@@ -365,11 +378,13 @@ export type AuctionOrderByWithRelationInput = {
   commitEndTime?: Prisma.SortOrder
   revealEndTime?: Prisma.SortOrder
   winnerId?: Prisma.SortOrderInput | Prisma.SortOrder
+  userId?: Prisma.SortOrderInput | Prisma.SortOrder
   winningBidAmount?: Prisma.SortOrderInput | Prisma.SortOrder
   winningBidHash?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   bids?: Prisma.BidOrderByRelationAggregateInput
   winner?: Prisma.UserOrderByWithRelationInput
+  owner?: Prisma.UserOrderByWithRelationInput
 }
 
 export type AuctionWhereUniqueInput = Prisma.AtLeast<{
@@ -392,11 +407,13 @@ export type AuctionWhereUniqueInput = Prisma.AtLeast<{
   commitEndTime?: Prisma.DateTimeFilter<"Auction"> | Date | string
   revealEndTime?: Prisma.DateTimeFilter<"Auction"> | Date | string
   winnerId?: Prisma.IntNullableFilter<"Auction"> | number | null
+  userId?: Prisma.IntNullableFilter<"Auction"> | number | null
   winningBidAmount?: Prisma.BigIntNullableFilter<"Auction"> | bigint | number | null
   winningBidHash?: Prisma.StringNullableFilter<"Auction"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Auction"> | Date | string
   bids?: Prisma.BidListRelationFilter
   winner?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  owner?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }, "id">
 
 export type AuctionOrderByWithAggregationInput = {
@@ -416,6 +433,7 @@ export type AuctionOrderByWithAggregationInput = {
   commitEndTime?: Prisma.SortOrder
   revealEndTime?: Prisma.SortOrder
   winnerId?: Prisma.SortOrderInput | Prisma.SortOrder
+  userId?: Prisma.SortOrderInput | Prisma.SortOrder
   winningBidAmount?: Prisma.SortOrderInput | Prisma.SortOrder
   winningBidHash?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -446,6 +464,7 @@ export type AuctionScalarWhereWithAggregatesInput = {
   commitEndTime?: Prisma.DateTimeWithAggregatesFilter<"Auction"> | Date | string
   revealEndTime?: Prisma.DateTimeWithAggregatesFilter<"Auction"> | Date | string
   winnerId?: Prisma.IntNullableWithAggregatesFilter<"Auction"> | number | null
+  userId?: Prisma.IntNullableWithAggregatesFilter<"Auction"> | number | null
   winningBidAmount?: Prisma.BigIntNullableWithAggregatesFilter<"Auction"> | bigint | number | null
   winningBidHash?: Prisma.StringNullableWithAggregatesFilter<"Auction"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Auction"> | Date | string
@@ -471,6 +490,7 @@ export type AuctionCreateInput = {
   createdAt?: Date | string
   bids?: Prisma.BidCreateNestedManyWithoutAuctionInput
   winner?: Prisma.UserCreateNestedOneWithoutWonAuctionsInput
+  owner?: Prisma.UserCreateNestedOneWithoutOwnedAuctionsInput
 }
 
 export type AuctionUncheckedCreateInput = {
@@ -490,6 +510,7 @@ export type AuctionUncheckedCreateInput = {
   commitEndTime: Date | string
   revealEndTime: Date | string
   winnerId?: number | null
+  userId?: number | null
   winningBidAmount?: bigint | number | null
   winningBidHash?: string | null
   createdAt?: Date | string
@@ -516,6 +537,7 @@ export type AuctionUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   bids?: Prisma.BidUpdateManyWithoutAuctionNestedInput
   winner?: Prisma.UserUpdateOneWithoutWonAuctionsNestedInput
+  owner?: Prisma.UserUpdateOneWithoutOwnedAuctionsNestedInput
 }
 
 export type AuctionUncheckedUpdateInput = {
@@ -535,6 +557,7 @@ export type AuctionUncheckedUpdateInput = {
   commitEndTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   revealEndTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   winnerId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  userId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   winningBidAmount?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   winningBidHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -558,6 +581,7 @@ export type AuctionCreateManyInput = {
   commitEndTime: Date | string
   revealEndTime: Date | string
   winnerId?: number | null
+  userId?: number | null
   winningBidAmount?: bigint | number | null
   winningBidHash?: string | null
   createdAt?: Date | string
@@ -600,6 +624,7 @@ export type AuctionUncheckedUpdateManyInput = {
   commitEndTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   revealEndTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   winnerId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  userId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   winningBidAmount?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   winningBidHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -632,6 +657,7 @@ export type AuctionCountOrderByAggregateInput = {
   commitEndTime?: Prisma.SortOrder
   revealEndTime?: Prisma.SortOrder
   winnerId?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
   winningBidAmount?: Prisma.SortOrder
   winningBidHash?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -642,6 +668,7 @@ export type AuctionAvgOrderByAggregateInput = {
   volumeMl?: Prisma.SortOrder
   startingPrice?: Prisma.SortOrder
   winnerId?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
   winningBidAmount?: Prisma.SortOrder
 }
 
@@ -662,6 +689,7 @@ export type AuctionMaxOrderByAggregateInput = {
   commitEndTime?: Prisma.SortOrder
   revealEndTime?: Prisma.SortOrder
   winnerId?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
   winningBidAmount?: Prisma.SortOrder
   winningBidHash?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -684,6 +712,7 @@ export type AuctionMinOrderByAggregateInput = {
   commitEndTime?: Prisma.SortOrder
   revealEndTime?: Prisma.SortOrder
   winnerId?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
   winningBidAmount?: Prisma.SortOrder
   winningBidHash?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -694,6 +723,7 @@ export type AuctionSumOrderByAggregateInput = {
   volumeMl?: Prisma.SortOrder
   startingPrice?: Prisma.SortOrder
   winnerId?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
   winningBidAmount?: Prisma.SortOrder
 }
 
@@ -709,10 +739,24 @@ export type AuctionCreateNestedManyWithoutWinnerInput = {
   connect?: Prisma.AuctionWhereUniqueInput | Prisma.AuctionWhereUniqueInput[]
 }
 
+export type AuctionCreateNestedManyWithoutOwnerInput = {
+  create?: Prisma.XOR<Prisma.AuctionCreateWithoutOwnerInput, Prisma.AuctionUncheckedCreateWithoutOwnerInput> | Prisma.AuctionCreateWithoutOwnerInput[] | Prisma.AuctionUncheckedCreateWithoutOwnerInput[]
+  connectOrCreate?: Prisma.AuctionCreateOrConnectWithoutOwnerInput | Prisma.AuctionCreateOrConnectWithoutOwnerInput[]
+  createMany?: Prisma.AuctionCreateManyOwnerInputEnvelope
+  connect?: Prisma.AuctionWhereUniqueInput | Prisma.AuctionWhereUniqueInput[]
+}
+
 export type AuctionUncheckedCreateNestedManyWithoutWinnerInput = {
   create?: Prisma.XOR<Prisma.AuctionCreateWithoutWinnerInput, Prisma.AuctionUncheckedCreateWithoutWinnerInput> | Prisma.AuctionCreateWithoutWinnerInput[] | Prisma.AuctionUncheckedCreateWithoutWinnerInput[]
   connectOrCreate?: Prisma.AuctionCreateOrConnectWithoutWinnerInput | Prisma.AuctionCreateOrConnectWithoutWinnerInput[]
   createMany?: Prisma.AuctionCreateManyWinnerInputEnvelope
+  connect?: Prisma.AuctionWhereUniqueInput | Prisma.AuctionWhereUniqueInput[]
+}
+
+export type AuctionUncheckedCreateNestedManyWithoutOwnerInput = {
+  create?: Prisma.XOR<Prisma.AuctionCreateWithoutOwnerInput, Prisma.AuctionUncheckedCreateWithoutOwnerInput> | Prisma.AuctionCreateWithoutOwnerInput[] | Prisma.AuctionUncheckedCreateWithoutOwnerInput[]
+  connectOrCreate?: Prisma.AuctionCreateOrConnectWithoutOwnerInput | Prisma.AuctionCreateOrConnectWithoutOwnerInput[]
+  createMany?: Prisma.AuctionCreateManyOwnerInputEnvelope
   connect?: Prisma.AuctionWhereUniqueInput | Prisma.AuctionWhereUniqueInput[]
 }
 
@@ -730,6 +774,20 @@ export type AuctionUpdateManyWithoutWinnerNestedInput = {
   deleteMany?: Prisma.AuctionScalarWhereInput | Prisma.AuctionScalarWhereInput[]
 }
 
+export type AuctionUpdateManyWithoutOwnerNestedInput = {
+  create?: Prisma.XOR<Prisma.AuctionCreateWithoutOwnerInput, Prisma.AuctionUncheckedCreateWithoutOwnerInput> | Prisma.AuctionCreateWithoutOwnerInput[] | Prisma.AuctionUncheckedCreateWithoutOwnerInput[]
+  connectOrCreate?: Prisma.AuctionCreateOrConnectWithoutOwnerInput | Prisma.AuctionCreateOrConnectWithoutOwnerInput[]
+  upsert?: Prisma.AuctionUpsertWithWhereUniqueWithoutOwnerInput | Prisma.AuctionUpsertWithWhereUniqueWithoutOwnerInput[]
+  createMany?: Prisma.AuctionCreateManyOwnerInputEnvelope
+  set?: Prisma.AuctionWhereUniqueInput | Prisma.AuctionWhereUniqueInput[]
+  disconnect?: Prisma.AuctionWhereUniqueInput | Prisma.AuctionWhereUniqueInput[]
+  delete?: Prisma.AuctionWhereUniqueInput | Prisma.AuctionWhereUniqueInput[]
+  connect?: Prisma.AuctionWhereUniqueInput | Prisma.AuctionWhereUniqueInput[]
+  update?: Prisma.AuctionUpdateWithWhereUniqueWithoutOwnerInput | Prisma.AuctionUpdateWithWhereUniqueWithoutOwnerInput[]
+  updateMany?: Prisma.AuctionUpdateManyWithWhereWithoutOwnerInput | Prisma.AuctionUpdateManyWithWhereWithoutOwnerInput[]
+  deleteMany?: Prisma.AuctionScalarWhereInput | Prisma.AuctionScalarWhereInput[]
+}
+
 export type AuctionUncheckedUpdateManyWithoutWinnerNestedInput = {
   create?: Prisma.XOR<Prisma.AuctionCreateWithoutWinnerInput, Prisma.AuctionUncheckedCreateWithoutWinnerInput> | Prisma.AuctionCreateWithoutWinnerInput[] | Prisma.AuctionUncheckedCreateWithoutWinnerInput[]
   connectOrCreate?: Prisma.AuctionCreateOrConnectWithoutWinnerInput | Prisma.AuctionCreateOrConnectWithoutWinnerInput[]
@@ -741,6 +799,20 @@ export type AuctionUncheckedUpdateManyWithoutWinnerNestedInput = {
   connect?: Prisma.AuctionWhereUniqueInput | Prisma.AuctionWhereUniqueInput[]
   update?: Prisma.AuctionUpdateWithWhereUniqueWithoutWinnerInput | Prisma.AuctionUpdateWithWhereUniqueWithoutWinnerInput[]
   updateMany?: Prisma.AuctionUpdateManyWithWhereWithoutWinnerInput | Prisma.AuctionUpdateManyWithWhereWithoutWinnerInput[]
+  deleteMany?: Prisma.AuctionScalarWhereInput | Prisma.AuctionScalarWhereInput[]
+}
+
+export type AuctionUncheckedUpdateManyWithoutOwnerNestedInput = {
+  create?: Prisma.XOR<Prisma.AuctionCreateWithoutOwnerInput, Prisma.AuctionUncheckedCreateWithoutOwnerInput> | Prisma.AuctionCreateWithoutOwnerInput[] | Prisma.AuctionUncheckedCreateWithoutOwnerInput[]
+  connectOrCreate?: Prisma.AuctionCreateOrConnectWithoutOwnerInput | Prisma.AuctionCreateOrConnectWithoutOwnerInput[]
+  upsert?: Prisma.AuctionUpsertWithWhereUniqueWithoutOwnerInput | Prisma.AuctionUpsertWithWhereUniqueWithoutOwnerInput[]
+  createMany?: Prisma.AuctionCreateManyOwnerInputEnvelope
+  set?: Prisma.AuctionWhereUniqueInput | Prisma.AuctionWhereUniqueInput[]
+  disconnect?: Prisma.AuctionWhereUniqueInput | Prisma.AuctionWhereUniqueInput[]
+  delete?: Prisma.AuctionWhereUniqueInput | Prisma.AuctionWhereUniqueInput[]
+  connect?: Prisma.AuctionWhereUniqueInput | Prisma.AuctionWhereUniqueInput[]
+  update?: Prisma.AuctionUpdateWithWhereUniqueWithoutOwnerInput | Prisma.AuctionUpdateWithWhereUniqueWithoutOwnerInput[]
+  updateMany?: Prisma.AuctionUpdateManyWithWhereWithoutOwnerInput | Prisma.AuctionUpdateManyWithWhereWithoutOwnerInput[]
   deleteMany?: Prisma.AuctionScalarWhereInput | Prisma.AuctionScalarWhereInput[]
 }
 
@@ -805,6 +877,7 @@ export type AuctionCreateWithoutWinnerInput = {
   winningBidHash?: string | null
   createdAt?: Date | string
   bids?: Prisma.BidCreateNestedManyWithoutAuctionInput
+  owner?: Prisma.UserCreateNestedOneWithoutOwnedAuctionsInput
 }
 
 export type AuctionUncheckedCreateWithoutWinnerInput = {
@@ -823,6 +896,7 @@ export type AuctionUncheckedCreateWithoutWinnerInput = {
   currentStage?: $Enums.AuctionStage
   commitEndTime: Date | string
   revealEndTime: Date | string
+  userId?: number | null
   winningBidAmount?: bigint | number | null
   winningBidHash?: string | null
   createdAt?: Date | string
@@ -836,6 +910,61 @@ export type AuctionCreateOrConnectWithoutWinnerInput = {
 
 export type AuctionCreateManyWinnerInputEnvelope = {
   data: Prisma.AuctionCreateManyWinnerInput | Prisma.AuctionCreateManyWinnerInput[]
+  skipDuplicates?: boolean
+}
+
+export type AuctionCreateWithoutOwnerInput = {
+  title: string
+  perfumeHouse: string
+  bottleYear: string
+  concentration: string
+  volumeMl: number
+  description: string
+  topNotes: string
+  heartNotes: string
+  baseNotes: string
+  imageUrl: string
+  startingPrice: bigint | number
+  currentStage?: $Enums.AuctionStage
+  commitEndTime: Date | string
+  revealEndTime: Date | string
+  winningBidAmount?: bigint | number | null
+  winningBidHash?: string | null
+  createdAt?: Date | string
+  bids?: Prisma.BidCreateNestedManyWithoutAuctionInput
+  winner?: Prisma.UserCreateNestedOneWithoutWonAuctionsInput
+}
+
+export type AuctionUncheckedCreateWithoutOwnerInput = {
+  id?: number
+  title: string
+  perfumeHouse: string
+  bottleYear: string
+  concentration: string
+  volumeMl: number
+  description: string
+  topNotes: string
+  heartNotes: string
+  baseNotes: string
+  imageUrl: string
+  startingPrice: bigint | number
+  currentStage?: $Enums.AuctionStage
+  commitEndTime: Date | string
+  revealEndTime: Date | string
+  winnerId?: number | null
+  winningBidAmount?: bigint | number | null
+  winningBidHash?: string | null
+  createdAt?: Date | string
+  bids?: Prisma.BidUncheckedCreateNestedManyWithoutAuctionInput
+}
+
+export type AuctionCreateOrConnectWithoutOwnerInput = {
+  where: Prisma.AuctionWhereUniqueInput
+  create: Prisma.XOR<Prisma.AuctionCreateWithoutOwnerInput, Prisma.AuctionUncheckedCreateWithoutOwnerInput>
+}
+
+export type AuctionCreateManyOwnerInputEnvelope = {
+  data: Prisma.AuctionCreateManyOwnerInput | Prisma.AuctionCreateManyOwnerInput[]
   skipDuplicates?: boolean
 }
 
@@ -875,9 +1004,26 @@ export type AuctionScalarWhereInput = {
   commitEndTime?: Prisma.DateTimeFilter<"Auction"> | Date | string
   revealEndTime?: Prisma.DateTimeFilter<"Auction"> | Date | string
   winnerId?: Prisma.IntNullableFilter<"Auction"> | number | null
+  userId?: Prisma.IntNullableFilter<"Auction"> | number | null
   winningBidAmount?: Prisma.BigIntNullableFilter<"Auction"> | bigint | number | null
   winningBidHash?: Prisma.StringNullableFilter<"Auction"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Auction"> | Date | string
+}
+
+export type AuctionUpsertWithWhereUniqueWithoutOwnerInput = {
+  where: Prisma.AuctionWhereUniqueInput
+  update: Prisma.XOR<Prisma.AuctionUpdateWithoutOwnerInput, Prisma.AuctionUncheckedUpdateWithoutOwnerInput>
+  create: Prisma.XOR<Prisma.AuctionCreateWithoutOwnerInput, Prisma.AuctionUncheckedCreateWithoutOwnerInput>
+}
+
+export type AuctionUpdateWithWhereUniqueWithoutOwnerInput = {
+  where: Prisma.AuctionWhereUniqueInput
+  data: Prisma.XOR<Prisma.AuctionUpdateWithoutOwnerInput, Prisma.AuctionUncheckedUpdateWithoutOwnerInput>
+}
+
+export type AuctionUpdateManyWithWhereWithoutOwnerInput = {
+  where: Prisma.AuctionScalarWhereInput
+  data: Prisma.XOR<Prisma.AuctionUpdateManyMutationInput, Prisma.AuctionUncheckedUpdateManyWithoutOwnerInput>
 }
 
 export type AuctionCreateWithoutBidsInput = {
@@ -899,6 +1045,7 @@ export type AuctionCreateWithoutBidsInput = {
   winningBidHash?: string | null
   createdAt?: Date | string
   winner?: Prisma.UserCreateNestedOneWithoutWonAuctionsInput
+  owner?: Prisma.UserCreateNestedOneWithoutOwnedAuctionsInput
 }
 
 export type AuctionUncheckedCreateWithoutBidsInput = {
@@ -918,6 +1065,7 @@ export type AuctionUncheckedCreateWithoutBidsInput = {
   commitEndTime: Date | string
   revealEndTime: Date | string
   winnerId?: number | null
+  userId?: number | null
   winningBidAmount?: bigint | number | null
   winningBidHash?: string | null
   createdAt?: Date | string
@@ -958,6 +1106,7 @@ export type AuctionUpdateWithoutBidsInput = {
   winningBidHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   winner?: Prisma.UserUpdateOneWithoutWonAuctionsNestedInput
+  owner?: Prisma.UserUpdateOneWithoutOwnedAuctionsNestedInput
 }
 
 export type AuctionUncheckedUpdateWithoutBidsInput = {
@@ -977,6 +1126,7 @@ export type AuctionUncheckedUpdateWithoutBidsInput = {
   commitEndTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   revealEndTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   winnerId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  userId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   winningBidAmount?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   winningBidHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -998,6 +1148,29 @@ export type AuctionCreateManyWinnerInput = {
   currentStage?: $Enums.AuctionStage
   commitEndTime: Date | string
   revealEndTime: Date | string
+  userId?: number | null
+  winningBidAmount?: bigint | number | null
+  winningBidHash?: string | null
+  createdAt?: Date | string
+}
+
+export type AuctionCreateManyOwnerInput = {
+  id?: number
+  title: string
+  perfumeHouse: string
+  bottleYear: string
+  concentration: string
+  volumeMl: number
+  description: string
+  topNotes: string
+  heartNotes: string
+  baseNotes: string
+  imageUrl: string
+  startingPrice: bigint | number
+  currentStage?: $Enums.AuctionStage
+  commitEndTime: Date | string
+  revealEndTime: Date | string
+  winnerId?: number | null
   winningBidAmount?: bigint | number | null
   winningBidHash?: string | null
   createdAt?: Date | string
@@ -1022,6 +1195,7 @@ export type AuctionUpdateWithoutWinnerInput = {
   winningBidHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   bids?: Prisma.BidUpdateManyWithoutAuctionNestedInput
+  owner?: Prisma.UserUpdateOneWithoutOwnedAuctionsNestedInput
 }
 
 export type AuctionUncheckedUpdateWithoutWinnerInput = {
@@ -1040,6 +1214,7 @@ export type AuctionUncheckedUpdateWithoutWinnerInput = {
   currentStage?: Prisma.EnumAuctionStageFieldUpdateOperationsInput | $Enums.AuctionStage
   commitEndTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   revealEndTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  userId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   winningBidAmount?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   winningBidHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1062,6 +1237,74 @@ export type AuctionUncheckedUpdateManyWithoutWinnerInput = {
   currentStage?: Prisma.EnumAuctionStageFieldUpdateOperationsInput | $Enums.AuctionStage
   commitEndTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   revealEndTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  userId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  winningBidAmount?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  winningBidHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type AuctionUpdateWithoutOwnerInput = {
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  perfumeHouse?: Prisma.StringFieldUpdateOperationsInput | string
+  bottleYear?: Prisma.StringFieldUpdateOperationsInput | string
+  concentration?: Prisma.StringFieldUpdateOperationsInput | string
+  volumeMl?: Prisma.IntFieldUpdateOperationsInput | number
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  topNotes?: Prisma.StringFieldUpdateOperationsInput | string
+  heartNotes?: Prisma.StringFieldUpdateOperationsInput | string
+  baseNotes?: Prisma.StringFieldUpdateOperationsInput | string
+  imageUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  startingPrice?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  currentStage?: Prisma.EnumAuctionStageFieldUpdateOperationsInput | $Enums.AuctionStage
+  commitEndTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  revealEndTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  winningBidAmount?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  winningBidHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  bids?: Prisma.BidUpdateManyWithoutAuctionNestedInput
+  winner?: Prisma.UserUpdateOneWithoutWonAuctionsNestedInput
+}
+
+export type AuctionUncheckedUpdateWithoutOwnerInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  perfumeHouse?: Prisma.StringFieldUpdateOperationsInput | string
+  bottleYear?: Prisma.StringFieldUpdateOperationsInput | string
+  concentration?: Prisma.StringFieldUpdateOperationsInput | string
+  volumeMl?: Prisma.IntFieldUpdateOperationsInput | number
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  topNotes?: Prisma.StringFieldUpdateOperationsInput | string
+  heartNotes?: Prisma.StringFieldUpdateOperationsInput | string
+  baseNotes?: Prisma.StringFieldUpdateOperationsInput | string
+  imageUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  startingPrice?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  currentStage?: Prisma.EnumAuctionStageFieldUpdateOperationsInput | $Enums.AuctionStage
+  commitEndTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  revealEndTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  winnerId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  winningBidAmount?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  winningBidHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  bids?: Prisma.BidUncheckedUpdateManyWithoutAuctionNestedInput
+}
+
+export type AuctionUncheckedUpdateManyWithoutOwnerInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  perfumeHouse?: Prisma.StringFieldUpdateOperationsInput | string
+  bottleYear?: Prisma.StringFieldUpdateOperationsInput | string
+  concentration?: Prisma.StringFieldUpdateOperationsInput | string
+  volumeMl?: Prisma.IntFieldUpdateOperationsInput | number
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  topNotes?: Prisma.StringFieldUpdateOperationsInput | string
+  heartNotes?: Prisma.StringFieldUpdateOperationsInput | string
+  baseNotes?: Prisma.StringFieldUpdateOperationsInput | string
+  imageUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  startingPrice?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  currentStage?: Prisma.EnumAuctionStageFieldUpdateOperationsInput | $Enums.AuctionStage
+  commitEndTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  revealEndTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  winnerId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   winningBidAmount?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   winningBidHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1115,11 +1358,13 @@ export type AuctionSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   commitEndTime?: boolean
   revealEndTime?: boolean
   winnerId?: boolean
+  userId?: boolean
   winningBidAmount?: boolean
   winningBidHash?: boolean
   createdAt?: boolean
   bids?: boolean | Prisma.Auction$bidsArgs<ExtArgs>
   winner?: boolean | Prisma.Auction$winnerArgs<ExtArgs>
+  owner?: boolean | Prisma.Auction$ownerArgs<ExtArgs>
   _count?: boolean | Prisma.AuctionCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["auction"]>
 
@@ -1140,10 +1385,12 @@ export type AuctionSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   commitEndTime?: boolean
   revealEndTime?: boolean
   winnerId?: boolean
+  userId?: boolean
   winningBidAmount?: boolean
   winningBidHash?: boolean
   createdAt?: boolean
   winner?: boolean | Prisma.Auction$winnerArgs<ExtArgs>
+  owner?: boolean | Prisma.Auction$ownerArgs<ExtArgs>
 }, ExtArgs["result"]["auction"]>
 
 export type AuctionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1163,10 +1410,12 @@ export type AuctionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   commitEndTime?: boolean
   revealEndTime?: boolean
   winnerId?: boolean
+  userId?: boolean
   winningBidAmount?: boolean
   winningBidHash?: boolean
   createdAt?: boolean
   winner?: boolean | Prisma.Auction$winnerArgs<ExtArgs>
+  owner?: boolean | Prisma.Auction$ownerArgs<ExtArgs>
 }, ExtArgs["result"]["auction"]>
 
 export type AuctionSelectScalar = {
@@ -1186,22 +1435,26 @@ export type AuctionSelectScalar = {
   commitEndTime?: boolean
   revealEndTime?: boolean
   winnerId?: boolean
+  userId?: boolean
   winningBidAmount?: boolean
   winningBidHash?: boolean
   createdAt?: boolean
 }
 
-export type AuctionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "perfumeHouse" | "bottleYear" | "concentration" | "volumeMl" | "description" | "topNotes" | "heartNotes" | "baseNotes" | "imageUrl" | "startingPrice" | "currentStage" | "commitEndTime" | "revealEndTime" | "winnerId" | "winningBidAmount" | "winningBidHash" | "createdAt", ExtArgs["result"]["auction"]>
+export type AuctionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "perfumeHouse" | "bottleYear" | "concentration" | "volumeMl" | "description" | "topNotes" | "heartNotes" | "baseNotes" | "imageUrl" | "startingPrice" | "currentStage" | "commitEndTime" | "revealEndTime" | "winnerId" | "userId" | "winningBidAmount" | "winningBidHash" | "createdAt", ExtArgs["result"]["auction"]>
 export type AuctionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   bids?: boolean | Prisma.Auction$bidsArgs<ExtArgs>
   winner?: boolean | Prisma.Auction$winnerArgs<ExtArgs>
+  owner?: boolean | Prisma.Auction$ownerArgs<ExtArgs>
   _count?: boolean | Prisma.AuctionCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type AuctionIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   winner?: boolean | Prisma.Auction$winnerArgs<ExtArgs>
+  owner?: boolean | Prisma.Auction$ownerArgs<ExtArgs>
 }
 export type AuctionIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   winner?: boolean | Prisma.Auction$winnerArgs<ExtArgs>
+  owner?: boolean | Prisma.Auction$ownerArgs<ExtArgs>
 }
 
 export type $AuctionPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1209,6 +1462,7 @@ export type $AuctionPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
   objects: {
     bids: Prisma.$BidPayload<ExtArgs>[]
     winner: Prisma.$UserPayload<ExtArgs> | null
+    owner: Prisma.$UserPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
@@ -1227,6 +1481,7 @@ export type $AuctionPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     commitEndTime: Date
     revealEndTime: Date
     winnerId: number | null
+    userId: number | null
     winningBidAmount: bigint | null
     winningBidHash: string | null
     createdAt: Date
@@ -1626,6 +1881,7 @@ export interface Prisma__AuctionClient<T, Null = never, ExtArgs extends runtime.
   readonly [Symbol.toStringTag]: "PrismaPromise"
   bids<T extends Prisma.Auction$bidsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Auction$bidsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BidPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   winner<T extends Prisma.Auction$winnerArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Auction$winnerArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  owner<T extends Prisma.Auction$ownerArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Auction$ownerArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1671,6 +1927,7 @@ export interface AuctionFieldRefs {
   readonly commitEndTime: Prisma.FieldRef<"Auction", 'DateTime'>
   readonly revealEndTime: Prisma.FieldRef<"Auction", 'DateTime'>
   readonly winnerId: Prisma.FieldRef<"Auction", 'Int'>
+  readonly userId: Prisma.FieldRef<"Auction", 'Int'>
   readonly winningBidAmount: Prisma.FieldRef<"Auction", 'BigInt'>
   readonly winningBidHash: Prisma.FieldRef<"Auction", 'String'>
   readonly createdAt: Prisma.FieldRef<"Auction", 'DateTime'>
@@ -2102,6 +2359,25 @@ export type Auction$bidsArgs<ExtArgs extends runtime.Types.Extensions.InternalAr
  * Auction.winner
  */
 export type Auction$winnerArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the User
+   */
+  select?: Prisma.UserSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the User
+   */
+  omit?: Prisma.UserOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
+  where?: Prisma.UserWhereInput
+}
+
+/**
+ * Auction.owner
+ */
+export type Auction$ownerArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
    * Select specific fields to fetch from the User
    */

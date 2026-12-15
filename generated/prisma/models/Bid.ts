@@ -560,10 +560,6 @@ export type EnumBidStatusFieldUpdateOperationsInput = {
   set?: $Enums.BidStatus
 }
 
-export type NullableDateTimeFieldUpdateOperationsInput = {
-  set?: Date | string | null
-}
-
 export type BidCreateWithoutUserInput = {
   commitmentHash: string
   status?: $Enums.BidStatus

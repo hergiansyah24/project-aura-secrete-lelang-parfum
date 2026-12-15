@@ -7,6 +7,9 @@ import {
   commitBidSchema,
   revealBidSchema,
   createAuctionSchema,
+  patchAuctionSchema,
+  auctionQuerySchema,
+  auctionIdSchema,
   firstErrorMessage,
   fieldErrors,
 } from "./index.ts";
@@ -210,4 +213,63 @@ test("lelang: gambar hanya path lokal aman atau URL http(s)", () => {
   assert.equal(withImage("//evil.com/x.png"), false);
   assert.equal(withImage("/../etc/passwd"), false);
   assert.equal(withImage("data:text/html,<script>1</script>"), false);
+});
+
+// ------------------------------------------------ patch / query / id auction
+test("patchAuction: menerima pembaruan parsial minimal 1 field dan menolak {}", () => {
+  assert.equal(patchAuctionSchema.safeParse({}).success, false);
+  assert.equal(patchAuctionSchema.safeParse({ unknownField: 123 }).success, false);
+
+  const valid = patchAuctionSchema.safeParse({ title: "  Parfum Baru  " });
+  assert.equal(valid.success, true);
+  assert.equal(valid.data?.title, "Parfum Baru");
+
+  const validStage = patchAuctionSchema.safeParse({ currentStage: "REVEAL" });
+  assert.equal(validStage.success, true);
+  assert.equal(validStage.data?.currentStage, "REVEAL");
+
+  assert.equal(patchAuctionSchema.safeParse({ currentStage: "INVALID" }).success, false);
+});
+
+test("auctionQuery: default paginasi, batas limit max 50, dan filter valid", () => {
+  const defaults = auctionQuerySchema.safeParse({});
+  assert.equal(defaults.success, true);
+  assert.equal(defaults.data?.page, 1);
+  assert.equal(defaults.data?.limit, 10);
+  assert.equal(defaults.data?.stage, "ALL");
+  assert.equal(defaults.data?.sortBy, "newest");
+
+  const filtered = auctionQuerySchema.safeParse({
+    page: "2",
+    limit: "50",
+    stage: "commit",
+    search: "  baccarat  ",
+    perfumeHouse: "Guerlain",
+    sortBy: "price_asc",
+  });
+  assert.equal(filtered.success, true);
+  assert.equal(filtered.data?.page, 2);
+  assert.equal(filtered.data?.limit, 50);
+  assert.equal(filtered.data?.stage, "COMMIT");
+  assert.equal(filtered.data?.search, "baccarat");
+  assert.equal(filtered.data?.perfumeHouse, "Guerlain");
+  assert.equal(filtered.data?.sortBy, "price_asc");
+
+  assert.equal(auctionQuerySchema.safeParse({ limit: "51" }).success, false);
+  assert.equal(auctionQuerySchema.safeParse({ limit: "0" }).success, false);
+  assert.equal(auctionQuerySchema.safeParse({ page: "0" }).success, false);
+  assert.equal(auctionQuerySchema.safeParse({ page: "abc" }).success, false);
+  assert.equal(auctionQuerySchema.safeParse({ stage: "UNKNOWN" }).success, false);
+  assert.equal(auctionQuerySchema.safeParse({ sortBy: "invalid" }).success, false);
+});
+
+test("auctionId: hanya menerima integer positif", () => {
+  const ok = auctionIdSchema.safeParse("12");
+  assert.equal(ok.success, true);
+  assert.equal(ok.data, 12);
+
+  assert.equal(auctionIdSchema.safeParse("0").success, false);
+  assert.equal(auctionIdSchema.safeParse("-3").success, false);
+  assert.equal(auctionIdSchema.safeParse("1.5").success, false);
+  assert.equal(auctionIdSchema.safeParse("abc").success, false);
 });

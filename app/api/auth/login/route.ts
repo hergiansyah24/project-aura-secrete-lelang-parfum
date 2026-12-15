@@ -80,10 +80,9 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const passwordValid = await verifyPassword(
-      password,
-      user.passwordHash
-    );
+    const passwordValid =
+      typeof user.passwordHash === "string" &&
+      (await verifyPassword(password, user.passwordHash));
 
     if (!passwordValid) {
       await recordAuditLog({
@@ -119,7 +118,7 @@ export async function POST(req: NextRequest) {
 
     const token = await signSessionToken({
       userId: user.id,
-      username: user.username,
+      username: user.username ?? user.email,
       email: user.email,
       role: user.role as "admin" | "bidder",
     });

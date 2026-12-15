@@ -20,7 +20,6 @@ import {
 } from "lucide-react";
 
 export default function RegisterPage() {
-  const [showPassword, setShowPassword] = useState(false);
   const router = useRouter();
   const { register } = useAuth();
   const [formData, setFormData] = useState({
@@ -34,6 +33,7 @@ export default function RegisterPage() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
+  
   const handleSubmit = async (e: React.FormEvent) => {
   e.preventDefault();
   setError(null);

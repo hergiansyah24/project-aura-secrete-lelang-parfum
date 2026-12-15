@@ -22,6 +22,7 @@ import {
   X,
 } from "lucide-react";
 import { CryptoExplainerModal } from "./CryptoExplainerModal";
+import { TombolKeluar } from "./TombolKeluar";
 
 // ---------------------------------------------------------------------------
 // Pengaturan brand — ubah di sini jika nama / logo berganti
@@ -230,15 +231,7 @@ export function Navbar() {
                   </div>
                 </Link>
 
-                <button
-                  type="button"
-                  onClick={() => logout()}
-                  aria-label="Keluar"
-                  title="Keluar"
-                  className={`grid h-9 w-9 cursor-pointer place-items-center rounded-full border border-black/10 bg-white/60 text-[#6B5D50] transition-colors duration-200 motion-reduce:transition-none hover:border-rose-300 hover:text-rose-700 ${focusRing}`}
-                >
-                  <LogOut className="h-4 w-4" aria-hidden="true" />
-                </button>
+                <TombolKeluar />
               </div>
             ) : (
               <div className="flex items-center gap-1.5">

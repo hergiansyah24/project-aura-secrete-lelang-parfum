@@ -16,7 +16,7 @@ Aura Secrète adalah aplikasi web lelang parfum langka menggunakan mekanisme sea
 - Next.js, React, TypeScript
 - Tailwind CSS
 - SQLite
-- JWT untuk autentikasi
+- JWT untuk autentikasi (legacy) & Better Auth (`better-auth@1.7.30`) untuk autentikasi Modul 10
 - SHA-256 untuk commitment
 - AES-256-GCM untuk perlindungan data sensitif
 

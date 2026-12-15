@@ -4,6 +4,9 @@ import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { syncAuctionStages } from "@/lib/auction-sync";
 import { serializeAuction } from "@/lib/api/auction";
+import { ambilSesi } from "@/lib/dal";
+import { hapusItemMilik } from "@/lib/layanan/item";
+import { cakupanItem, type Pengguna } from "@/lib/otorisasi";
 import {
   hasPrismaErrorCode,
   parseJsonBody,
@@ -12,6 +15,14 @@ import {
   validationProblem,
 } from "@/lib/api/problem";
 import { patchAuctionSchema } from "@/schema";
+
+function whereCakupan(p: Pengguna): Prisma.AuctionWhereInput {
+  const cakupan = cakupanItem(p);
+  if ("userId" in cakupan) {
+    return { userId: Number(cakupan.userId) };
+  }
+  return {};
+}
 
 type RouteContext = {
   params: Promise<{ id: string }>;
@@ -61,10 +72,27 @@ export async function GET(_req: NextRequest, { params }: RouteContext) {
 
 export async function PATCH(req: NextRequest, { params }: RouteContext) {
   try {
+    const pengguna = await ambilSesi();
+    if (!pengguna) {
+      return problem(401, "Autentikasi diperlukan.");
+    }
+
     const { id: rawId } = await params;
     const parsedId = parsePositiveIntId(rawId, "ID lelang");
     if (!parsedId.ok) {
       return parsedId.response;
+    }
+
+    const existing = await prisma.auction.findFirst({
+      where: {
+        id: parsedId.id,
+        ...whereCakupan(pengguna),
+      },
+      select: { id: true },
+    });
+
+    if (!existing) {
+      return problem(404, `Lelang dengan ID ${parsedId.id} tidak ditemukan.`);
     }
 
     const bodyResult = await parseJsonBody(req);
@@ -113,6 +141,11 @@ export async function PATCH(req: NextRequest, { params }: RouteContext) {
 
 export async function DELETE(_req: NextRequest, { params }: RouteContext) {
   try {
+    const pengguna = await ambilSesi();
+    if (!pengguna) {
+      return problem(401, "Autentikasi diperlukan.");
+    }
+
     const { id: rawId } = await params;
     const parsedId = parsePositiveIntId(rawId, "ID lelang");
     if (!parsedId.ok) {
@@ -121,8 +154,11 @@ export async function DELETE(_req: NextRequest, { params }: RouteContext) {
 
     // Meskipun relasi Bid -> Auction memakai onDelete: Cascade di schema Prisma,
     // penghapusan ditolak dengan 409 Conflict jika masih ada bid agar jejak lelang terjaga.
-    const existing = await prisma.auction.findUnique({
-      where: { id: parsedId.id },
+    const existing = await prisma.auction.findFirst({
+      where: {
+        id: parsedId.id,
+        ...whereCakupan(pengguna),
+      },
       select: {
         id: true,
         _count: {
@@ -144,9 +180,10 @@ export async function DELETE(_req: NextRequest, { params }: RouteContext) {
       );
     }
 
-    await prisma.auction.delete({
-      where: { id: parsedId.id },
-    });
+    const terhapus = await hapusItemMilik(pengguna, parsedId.id);
+    if (!terhapus) {
+      return problem(404, `Lelang dengan ID ${parsedId.id} tidak ditemukan.`);
+    }
 
     revalidateTag("auctions", "max");
 

@@ -1,6 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 
+vi.mock("server-only", () => ({}));
+
+const mockAmbilSesi = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/dal", () => ({
+  ambilSesi: mockAmbilSesi,
+}));
+
 vi.mock("next/cache", () => ({
   revalidateTag: vi.fn(),
   cacheLife: vi.fn(),
@@ -16,6 +23,7 @@ describe("/api/v1/auctions/[id]", () => {
 
   beforeEach(async () => {
     vi.clearAllMocks();
+    mockAmbilSesi.mockResolvedValue({ id: "1", peran: "ADMIN" });
     await prisma.bid.deleteMany();
     await prisma.auction.deleteMany();
 
