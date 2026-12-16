@@ -4,9 +4,9 @@ info:
   version: 1.0.0
   description: >-
     RESTful API v1 untuk aplikasi lelang parfum sealed-bid Riggisa Parfume
-    Secrète. Menyediakan operasi CRUD untuk resource Auction dan pembacaan
-    relasi penawaran (Bid) dengan validasi Zod dan format galat Problem Details
-    RFC 9457.
+    Secrète. Menyediakan operasi CRUD untuk resource Auction, pembacaan relasi
+    penawaran (Bid), layanan cuaca eksternal, dan daftar pengguna dengan
+    validasi Zod serta format galat Problem Details RFC 9457.
   license:
     name: MIT
     identifier: MIT
@@ -21,6 +21,8 @@ tags:
     description: Pembacaan data penawaran (Bid) yang berelasi dengan Auction.
   - name: Cuaca
     description: Proxy layanan cuaca eksternal (Open-Meteo).
+  - name: Pengguna
+    description: Manajemen dan daftar pengguna (khusus peran ADMIN).
 
 paths:
   /auctions:
@@ -196,9 +198,10 @@ paths:
       operationId: deleteAuction
       summary: Hapus lelang parfum
       description: >-
-        Menghapus entitas lelang berdasarkan ID. Mengembalikan 409 Conflict jika
-        lelang masih memiliki relasi penawaran (Bid), atau 204 No Content tanpa
-        body bila penghapusan berhasil.
+        Menghapus entitas lelang berdasarkan ID dan cakupan kepemilikan pengguna.
+        Mengembalikan 401 jika tidak terautentikasi, 404 jika objek tidak
+        ditemukan atau milik pengguna lain, 409 Conflict jika masih memiliki
+        relasi penawaran (Bid), atau 204 No Content bila berhasil.
       tags:
         - Auctions
       responses:
@@ -206,6 +209,8 @@ paths:
           description: Lelang berhasil dihapus (respons tanpa body).
         "400":
           $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
         "404":
           $ref: "#/components/responses/NotFound"
         "409":
@@ -264,6 +269,34 @@ paths:
         "503":
           $ref: "#/components/responses/ServiceUnavailable"
 
+  /pengguna:
+    get:
+      operationId: listPengguna
+      summary: Daftar pengguna terdaftar (Khusus ADMIN)
+      description: >-
+        Mengambil daftar pengguna terdaftar dalam format DTO minimal (id, name,
+        email, role). Memerlukan sesi aktif dengan peran ADMIN.
+      tags:
+        - Pengguna
+      responses:
+        "200":
+          description: Daftar pengguna berhasil diambil.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/PenggunaDTO"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+
 components:
   parameters:
     AuctionId:
@@ -291,6 +324,27 @@ components:
         - COMMITTED
         - REVEALED
         - TAMPERED_REJECTED
+
+    PenggunaDTO:
+      type: object
+      required:
+        - id
+        - name
+        - email
+        - role
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        role:
+          type: string
+          enum:
+            - PENGGUNA
+            - ADMIN
 
     AuctionWinner:
       type: object
@@ -690,6 +744,18 @@ components:
   responses:
     BadRequest:
       description: Permintaan tidak valid (malformed JSON, parameter ID atau query invalid).
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/ProblemDetails"
+    Unauthorized:
+      description: Autentikasi diperlukan atau sesi tidak valid.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/ProblemDetails"
+    Forbidden:
+      description: Pengguna terautentikasi tetapi tidak memiliki izin untuk mengakses resource ini.
       content:
         application/problem+json:
           schema:

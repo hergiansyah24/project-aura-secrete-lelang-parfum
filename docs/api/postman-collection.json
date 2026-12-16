@@ -1,0 +1,138 @@
+{
+  "info": {
+    "name": "Riggisa Parfume Secrète API (Modul 9)",
+    "description": "Koleksi Postman v2.1 untuk menguji endpoint RESTful API v1 dan layanan cuaca eksternal pada proyek Riggisa Parfume Secrète.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api/v1",
+      "type": "string"
+    },
+    {
+      "key": "auctionId",
+      "value": "1",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Auctions",
+      "item": [
+        {
+          "name": "GET Daftar Lelang (Paginasi & Filter)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auctions?page=1&limit=10&stage=ALL&sortBy=newest",
+              "host": ["{{baseUrl}}"],
+              "path": ["auctions"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" },
+                { "key": "stage", "value": "ALL" },
+                { "key": "sortBy", "value": "newest" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST Buat Lelang Baru (201 / 422)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Creed Aventus Batch 2016\",\n  \"perfumeHouse\": \"Creed\",\n  \"bottleYear\": \"2016\",\n  \"concentration\": \"Eau de Parfum\",\n  \"volumeMl\": 100,\n  \"description\": \"Batch klasik kolektor dengan aroma nanas smokey dan birch.\",\n  \"topNotes\": \"Pineapple, Bergamot, Black Currant\",\n  \"heartNotes\": \"Birch, Patchouli, Moroccan Jasmine\",\n  \"baseNotes\": \"Musk, Oakmoss, Ambergris\",\n  \"imageUrl\": \"/products/aventus.png\",\n  \"startingPrice\": 5500000,\n  \"commitDurationHours\": 2,\n  \"revealDurationHours\": 2\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auctions",
+              "host": ["{{baseUrl}}"],
+              "path": ["auctions"]
+            }
+          }
+        },
+        {
+          "name": "GET Detail Lelang by ID (200 / 404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auctions/{{auctionId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["auctions", "{{auctionId}}"]
+            }
+          }
+        },
+        {
+          "name": "PATCH Perbarui Sebagian Lelang (200 / 422)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Creed Aventus Batch 2016 (Updated)\",\n  \"startingPrice\": 6000000\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auctions/{{auctionId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["auctions", "{{auctionId}}"]
+            }
+          }
+        },
+        {
+          "name": "DELETE Hapus Lelang (204 / 409)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auctions/{{auctionId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["auctions", "{{auctionId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Bids",
+      "item": [
+        {
+          "name": "GET Daftar Bid Lelang",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auctions/{{auctionId}}/bids",
+              "host": ["{{baseUrl}}"],
+              "path": ["auctions", "{{auctionId}}", "bids"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cuaca",
+      "item": [
+        {
+          "name": "GET Cuaca Kampus (200 / 503)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cuaca",
+              "host": ["{{baseUrl}}"],
+              "path": ["cuaca"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

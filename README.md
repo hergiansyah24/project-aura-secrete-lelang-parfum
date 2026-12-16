@@ -1,53 +1,58 @@
-# Riggisa parfume Secrète — Lelang Parfum Langka
+# Riggisa parfume Secrète — Lelang Parfum Langka (`v0.3`)
 
 ## Deskripsi
-Aura Secrète adalah aplikasi web lelang parfum langka menggunakan mekanisme sealed bid. Pengguna dapat melihat lelang dan mengirim penawaran tertutup.
+**Riggisa parfume Secrète** (*Aura Secrète*) adalah aplikasi web full-stack lelang parfum langka berbasis mekanisme **sealed-bid auction** (penawaran tertutup). Pengguna mengirimkan *commitment* penawaran terenkripsi secara tertutup sebelum fase *reveal* dibuka, kemudian sistem memverifikasi keaslian penawaran dan menentukan pemenang secara transparan.
 
-## Fitur
-- Landing page responsif untuk desktop, tablet, dan ponsel.
-- Navigasi dan informasi parfum lelang.
-- Login dan registrasi dengan validasi input.
-- Komponen UI yang dapat digunakan kembali.
-- Countdown dan alur penawaran tertutup.
-- Commitment penawaran menggunakan SHA-256.
-- Verifikasi penawaran.
+Pada rilis **Milestone 3 (`v0.3`)**, aplikasi ini dilengkapi dengan antarmuka **RESTful API v1** berstandar **RFC 9457 (*Problem Details*)**, integrasi layanan cuaca eksternal (*Open-Meteo*), autentikasi **Better Auth 1.x**, otorisasi berbasis peran (**RBAC**), serta kontrol kepemilikan data di sisi server.
 
-## Teknologi
-- Next.js, React, TypeScript
-- Tailwind CSS
-- SQLite
-- JWT untuk autentikasi (legacy) & Better Auth (`better-auth@1.7.30`) untuk autentikasi Modul 10
-- SHA-256 untuk commitment
-- AES-256-GCM untuk perlindungan data sensitif
+---
+
+## Fitur Utama
+- **Mekanisme Sealed-Bid Auction**: Siklus lelang terstruktur (`COMMIT` $\rightarrow$ `REVEAL` $\rightarrow$ `COMPLETED`), *commitment* penawaran menggunakan SHA-256, verifikasi bukti kriptografi, serta finalisasi pemenang.
+- **Katalog & Dasbor Terproteksi**: Katalog parfum publik dengan filter & paginasi, halaman detail lelang dengan *countdown timer*, serta halaman `/dasbor` untuk mengelola item lelang milik pengguna.
+- **RESTful API v1 & OpenAPI**: Endpoint terstandar (`/api/v1/auctions`, `/api/v1/auctions/[id]`, `/api/v1/auctions/[id]/bids`, `/api/v1/cuaca`, `/api/v1/pengguna`) dengan validasi Zod, format error RFC 9457, dan dokumentasi `docs/api/openapi.yaml`.
+- **Integrasi Layanan Eksternal**: Menampilkan informasi suhu dan kondisi cuaca terkini secara *real-time* dari Open-Meteo melalui proxy server-side (`GET /api/v1/cuaca`) lengkap dengan penanganan *timeout* dan *UI error/loading states*.
+- **Autentikasi & Otorisasi Berlapis (RBAC & DAL)**:
+  - Autentikasi menggunakan **Better Auth (`better-auth@1.7.30`)** dengan peran `PENGGUNA` dan `ADMIN` (serta kompatibilitas sesi JWT legacy).
+  - Pengalihan optimistik melalui `proxy.ts`, verifikasi sesi server melalui Data Access Layer (`lib/dal.ts`), dan penegakan kontrol kepemilikan (`userId`) untuk mencegah celah IDOR.
+- **Kriptografi Data Sensitif**: Perlindungan atribut profil sensitif menggunakan enkripsi terautentikasi **AES-256-GCM** dengan *Additional Authenticated Data* (AAD) dan validasi *fail-closed*.
+
+---
+
+## Arsitektur & Tech Stack
+- **Frontend**: Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS, Lucide React
+- **Backend & API**: Next.js Route Handlers, Server Actions, Zod Validation, RFC 9457 Problem Details
+- **Database & ORM**: PostgreSQL, Prisma 7 (`@prisma/adapter-pg`)
+- **Autentikasi & Keamanan**: Better Auth (`better-auth@1.7.30`), `jose` (JWT legacy), SHA-256, AES-256-GCM
+- **Pengujian Otomatis**: Vitest (`vitest@5.1.2`)
+- **Dokumentasi**: OpenAPI 3.1 (`docs/api/openapi.yaml`), Kebijakan Keamanan (`docs/keamanan.md`)
+
+---
 
 ## Struktur Proyek
-- `app/`: halaman aplikasi.
-- `components/`: komponen antarmuka.
-- `components/landing/`: komponen landing page.
-- `public/landing/`: aset visual.
-- `lib/`: utilitas, autentikasi, dan database.
-- `crypto/`: komponen dan dokumentasi kriptografi.
-- `security/`: dokumentasi keamanan.
-- `tests/`: pengujian.
-
-## Cara Menjalankan
-1. Jalankan `npm install`.
-2. Siapkan `.env.local` dengan `JWT_SECRET` dan `ENCRYPTION_SECRET` yang masing-masing minimal 32 karakter.
-3. Jalankan `npm run dev`.
-4. Buka `http://localhost:3000`.
-
-## Bukti Pengerjaan Milestone 1
-
-Bukti pengujian antarmuka dan validasi disimpan di folder `docs/evidence/`.
-
-- **Responsivitas:** screenshot tampilan ponsel (390 px), tablet (768 px), dan desktop (1280 px).
-- **Aksesibilitas:** screenshot hasil Lighthouse Accessibility beserta kondisi pengujian.
-- **Validasi formulir:** screenshot pengujian validasi login dan registrasi.
-
-Bukti tersebut digunakan untuk mendokumentasikan hasil pengujian antarmuka pada Milestone 1.
-
-## Pengujian
-Jalankan `npm run lint` dan `npm run build`. Uji tampilan pada lebar 390 px, 768 px, dan 1280 px. Dokumentasikan skor Lighthouse Accessibility, kondisi pengujian, serta bukti validasi form.
-
-## Catatan
-Repository ini digunakan untuk mata kuliah Pemrograman Web, Kriptografi, dan Keamanan Komputasi dan Siber. Branch untuk tugas Pemrograman Web ini adalah `pemrograman-web`.
+```text
+├── app/
+│   ├── (auth)/              # Halaman & Server Actions masuk/daftar (Better Auth)
+│   ├── api/auth/[...all]/   # Route Handler Better Auth
+│   ├── api/v1/              # Endpoint RESTful API v1 (auctions, bids, cuaca, pengguna)
+│   ├── auctions/[id]/       # Halaman detail lelang & error boundary
+│   ├── dasbor/              # Dasbor pengguna terproteksi & mutasi item
+│   └── katalog/             # Katalog lelang publik dengan loading & error states
+├── components/              # Komponen antarmuka (Navbar, KartuCuaca, Modal Bid, dll.)
+├── docs/
+│   ├── api/openapi.yaml     # Spesifikasi OpenAPI 3.1
+│   ├── keamanan.md          # Matriks RBAC, analisis OWASP Top 10:2025 & laporan uji
+│   └── praktikum/           # Laporan teknis modul praktikum
+├── lib/
+│   ├── api/                 # Helper respons API & RFC 9457 Problem Details
+│   ├── eksternal/           # Klien integrasi layanan cuaca Open-Meteo
+│   ├── layanan/             # Layanan data item dengan filter kepemilikan
+│   ├── auth.ts              # Konfigurasi Better Auth & JWT legacy
+│   ├── crypto.ts            # Implementasi SHA-256 & AES-256-GCM
+│   ├── dal.ts               # Data Access Layer (ambilSesi & sesiWajib)
+│   └── otorisasi.ts         # Matriks izin RBAC & cakupan kepemilikan
+├── prisma/
+│   ├── schema.prisma        # Skema model database PostgreSQL
+│   └── jadikan-admin.ts     # Skrip CLI promosi peran pengguna menjadi ADMIN
+├── proxy.ts                 # Middleware/Proxy optimistik proteksi rute
+└── tests/                   # Suite pengujian otomatis Vitest (API, Server Actions, RBAC)
