@@ -1,0 +1,39 @@
+﻿=== AFTER (POST-RESTART): Get-NetTCPConnection LocalPort 5432,3000 ===
+Timestamp: 2026-12-17 12:02:55 +07:00
+
+LocalAddress LocalPort RemoteAddress RemotePort State  AppliedSetting OwningProcess
+------------ --------- ------------- ---------- -----  -------------- -------------
+::1          5432      ::            0          Listen                528          
+127.0.0.1    5432      0.0.0.0       0          Listen                528          
+
+
+
+=== AFTER: netstat -ano (5432 & 3000) ===
+
+  TCP    127.0.0.1:5432         0.0.0.0:0              LISTENING       528
+  TCP    [::1]:5432             [::]:0                 LISTENING       528
+
+
+
+=== AFTER: nmap -sT -Pn -p 5432,3000 10.7.7.54 ===
+Starting Nmap 7.80 ( https://nmap.org ) at 2026-12-17 12:02 SE Asia Standard Time
+Nmap scan report for 10.7.7.54
+Host is up.
+
+PORT     STATE    SERVICE
+3000/tcp filtered ppp
+5432/tcp filtered postgresql
+
+Nmap done: 1 IP address (1 host up) scanned in 11.98 seconds
+
+=== AFTER: nmap -sT -Pn -p 5432,3000 127.0.0.1 ===
+Starting Nmap 7.80 ( https://nmap.org ) at 2026-12-17 12:02 SE Asia Standard Time
+Nmap scan report for activate.adobe.com (127.0.0.1)
+Host is up (0.021s latency).
+
+PORT     STATE    SERVICE
+3000/tcp filtered ppp
+5432/tcp open     postgresql
+
+Nmap done: 1 IP address (1 host up) scanned in 9.09 seconds
+

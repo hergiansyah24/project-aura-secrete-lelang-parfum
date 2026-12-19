@@ -1,0 +1,28 @@
+﻿=== SINKRONISASI WAKTU WINDOWS (w32tm) ===
+Timestamp: 2026-12-17 12:02:56 +07:00
+
+--- w32tm /query /status ---
+The following error occurred: The service has not been started. (0x80070426)
+
+--- w32tm /query /source ---
+The following error occurred: The service has not been started. (0x80070426)
+
+--- w32tm /query /configuration (TimeProviders) ---
+
+
+--- Get-Service w32time ---
+
+Status  Name    DisplayName 
+------  ----    ----------- 
+Stopped w32time Windows Time
+
+
+
+--- w32tm /stripchart /computer:time.windows.com /samples:3 /dataonly ---
+Tracking time.windows.com [52.148.114.188:123].
+Collecting 3 samples.
+The current time is 17/12/2026 12:03:11.
+12:03:11, -00.3277186s
+12:03:13, -00.3412960s
+12:03:15, -00.3434021s
+

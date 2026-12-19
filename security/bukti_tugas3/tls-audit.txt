@@ -1,0 +1,251 @@
+﻿=== AUDIT TLS LOKAL (CADDY v2.11.9 -> 127.0.0.1:3000) ===
+Timestamp: 2026-12-17 11:52:11 +07:00
+Config: security/Caddyfile (protocols tls1.2 tls1.3, bind 127.0.0.1:8443)
+
+=== 1. LISTENING SOCKET PORT 8443 ===
+
+LocalAddress LocalPort RemoteAddress RemotePort State  AppliedSetting OwningProcess
+------------ --------- ------------- ---------- -----  -------------- -------------
+127.0.0.1    8443      0.0.0.0       0          Listen                12300        
+
+
+
+=== 2. UJI TLS 1.0 (HARUS DITOLAK) ===
+openssl.exe : Connecting to 127.0.0.1
+At line:25 char:23
++ ...  = ("Q`n" | & $openssl s_client -connect 127.0.0.1:8443 -servername l ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Connecting to 127.0.0.1:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+100000000A000000:error:0A0000BF:SSL routines:tls_setup_handshake:no protocols available:ssl/statem/statem_lib.c:155:
+CONNECTED(00000004)
+---
+no peer certificate available
+---
+No client certificate CA names sent
+Negotiated TLS1.3 group: <NULL>
+---
+SSL handshake has read 0 bytes and written 7 bytes
+Verification: OK
+---
+New, (NONE), Cipher is (NONE)
+Protocol: TLSv1.3
+This TLS version forbids renegotiation.
+Compression: NONE
+Expansion: NONE
+No ALPN negotiated
+Early data was not sent
+Verify return code: 0 (ok)
+---
+
+=== 3. UJI TLS 1.1 (HARUS DITOLAK) ===
+openssl.exe : Connecting to 127.0.0.1
+At line:26 char:23
++ ...  = ("Q`n" | & $openssl s_client -connect 127.0.0.1:8443 -servername l ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Connecting to 127.0.0.1:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+100000000A000000:error:0A0000BF:SSL routines:tls_setup_handshake:no protocols available:ssl/statem/statem_lib.c:155:
+CONNECTED(00000004)
+---
+no peer certificate available
+---
+No client certificate CA names sent
+Negotiated TLS1.3 group: <NULL>
+---
+SSL handshake has read 0 bytes and written 7 bytes
+Verification: OK
+---
+New, (NONE), Cipher is (NONE)
+Protocol: TLSv1.3
+This TLS version forbids renegotiation.
+Compression: NONE
+Expansion: NONE
+No ALPN negotiated
+Early data was not sent
+Verify return code: 0 (ok)
+---
+
+=== 4. UJI TLS 1.2 (HARUS DITERIMA) ===
+openssl.exe : Connecting to 127.0.0.1
+At line:27 char:23
++ ...  = ("Q`n" | & $openssl s_client -connect 127.0.0.1:8443 -servername l ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Connecting to 127.0.0.1:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+depth=1 CN=Caddy Local Authority - ECC Intermediate
+verify error:num=20:unable to get local issuer certificate
+verify return:1
+depth=0 
+verify return:1
+CONNECTED(00000004)
+---
+Certificate chain
+ 0 s:
+   i:CN=Caddy Local Authority - ECC Intermediate
+   a:PKEY: EC, (prime256v1); sigalg: ecdsa-with-SHA256
+   v:NotBefore: Dec 17 04:52:06 2026 GMT; NotAfter: Dec 17 16:52:06 2026 GMT
+ 1 s:CN=Caddy Local Authority - ECC Intermediate
+   i:CN=Caddy Local Authority - 2026 ECC Root
+   a:PKEY: EC, (prime256v1); sigalg: ecdsa-with-SHA256
+   v:NotBefore: Dec 17 04:50:51 2026 GMT; NotAfter: Dec 24 04:50:51 2026 GMT
+---
+Server certificate
+-----BEGIN CERTIFICATE-----
+MIIBvTCCAWSgAwIBAgIRAJ8immwBRLcGj2qUoVQKSCcwCgYIKoZIzj0EAwIwMzEx
+MC8GA1UEAxMoQ2FkZHkgTG9jYWwgQXV0aG9yaXR5IC0gRUNDIEludGVybWVkaWF0
+ZTAeFw0yNjEyMTcwNDUyMDZaFw0yNjEyMTcxNjUyMDZaMAAwWTATBgcqhkjOPQIB
+BggqhkjOPQMBBwNCAAQFnvFqF6aXH1md8w4otXsZ//Bya4PWQgAE2teujRQRtU39
+Wlf/ocCC7tBt7KjUT0kvhR0fXBAWEV90eq6cztj6o4GLMIGIMA4GA1UdDwEB/wQE
+AwIHgDAdBgNVHSUEFjAUBggrBgEFBQcDAQYIKwYBBQUHAwIwHQYDVR0OBBYEFMY1
+dA50oePRPz+ZlU104d/qs+nkMB8GA1UdIwQYMBaAFFuJ0+xZz/7r4ifNmKzxDd8V
+lSlVMBcGA1UdEQEB/wQNMAuCCWxvY2FsaG9zdDAKBggqhkjOPQQDAgNHADBEAiBI
+5U/8/VhW1gtQ5YE+0rZ2vr6/tKxOToql3oi/RGqRlQIgVHhweMsA0A7BsmJkCn0i
+9fjRKHzn0eBB5m0n/vN5y5c=
+-----END CERTIFICATE-----
+subject=
+issuer=CN=Caddy Local Authority - ECC Intermediate
+---
+No client certificate CA names sent
+Peer signing digest: SHA256
+Peer signature type: ecdsa_secp256r1_sha256
+Peer Temp Key: X25519, 253 bits
+---
+SSL handshake has read 1317 bytes and written 302 bytes
+Verification error: unable to get local issuer certificate
+---
+New, TLSv1.2, Cipher is ECDHE-ECDSA-AES128-GCM-SHA256
+Protocol: TLSv1.2
+Server public key is 256 bit
+Secure Renegotiation IS supported
+Compression: NONE
+Expansion: NONE
+No ALPN negotiated
+SSL-Session:
+    Protocol  : TLSv1.2
+    Cipher    : ECDHE-ECDSA-AES128-GCM-SHA256
+    Session-ID: 4E84E49904457FF64DAB28CD58D1D8E179BCFACB49DAA3899002B2B09ACB3400
+    Session-ID-ctx: 
+    Master-Key: ECAE907ACD507D0D99E66F6A28EF9309CDB608C41AC012D62A71C233D75745D659BD079A5DEE7F357197CAD56EE84EFA
+    PSK identity: None
+    PSK identity hint: None
+    SRP username: None
+    TLS session ticket:
+    0000 - a5 7f 64 5f 29 24 5a d3-72 e0 d7 29 38 ba d0 f0   ..d_)$Z.r..)8...
+    0010 - 26 8b 34 a1 5b 35 69 9b-86 fd f3 e8 ba cd 2a f9   &.4.[5i.......*.
+    0020 - 4c 7b 22 77 d2 1c 6b 4b-94 9d 91 6a 96 d2 d2 d0   L{"w..kK...j....
+    0030 - 46 30 41 07 6b 3f 6b c2-a6 7b 5e ad 25 0f ca f8   F0A.k?k..{^.%...
+    0040 - 5a 51 0a ac 0e 0d ac dc-09 b9 37 e0 26 96 27 a8   ZQ........7.&.'.
+    0050 - 8d 73 0e 35 8b 0d 6c 4e-7e 30 cf 57 e2 89 71 0d   .s.5..lN~0.W..q.
+    0060 - 8f df 86 33 8e 14 8f 60-3a 11 98 73 be 7e 03 8f   ...3...`:..s.~..
+    0070 - 82 b1 e4 c3 2e cb df f3-f9 a6 06                  ...........
+
+    Start Time: 1797483129
+    Timeout   : 7200 (sec)
+    Verify return code: 20 (unable to get local issuer certificate)
+    Extended master secret: yes
+---
+DONE
+
+=== 5. UJI TLS 1.3 (HARUS DITERIMA) ===
+openssl.exe : Connecting to 127.0.0.1
+At line:28 char:23
++ ...  = ("Q`n" | & $openssl s_client -connect 127.0.0.1:8443 -servername l ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Connecting to 127.0.0.1:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+depth=1 CN=Caddy Local Authority - ECC Intermediate
+verify error:num=20:unable to get local issuer certificate
+verify return:1
+depth=0 
+verify return:1
+CONNECTED(00000004)
+---
+Certificate chain
+ 0 s:
+   i:CN=Caddy Local Authority - ECC Intermediate
+   a:PKEY: EC, (prime256v1); sigalg: ecdsa-with-SHA256
+   v:NotBefore: Dec 17 04:52:06 2026 GMT; NotAfter: Dec 17 16:52:06 2026 GMT
+ 1 s:CN=Caddy Local Authority - ECC Intermediate
+   i:CN=Caddy Local Authority - 2026 ECC Root
+   a:PKEY: EC, (prime256v1); sigalg: ecdsa-with-SHA256
+   v:NotBefore: Dec 17 04:50:51 2026 GMT; NotAfter: Dec 24 04:50:51 2026 GMT
+---
+Server certificate
+-----BEGIN CERTIFICATE-----
+MIIBvTCCAWSgAwIBAgIRAJ8immwBRLcGj2qUoVQKSCcwCgYIKoZIzj0EAwIwMzEx
+MC8GA1UEAxMoQ2FkZHkgTG9jYWwgQXV0aG9yaXR5IC0gRUNDIEludGVybWVkaWF0
+ZTAeFw0yNjEyMTcwNDUyMDZaFw0yNjEyMTcxNjUyMDZaMAAwWTATBgcqhkjOPQIB
+BggqhkjOPQMBBwNCAAQFnvFqF6aXH1md8w4otXsZ//Bya4PWQgAE2teujRQRtU39
+Wlf/ocCC7tBt7KjUT0kvhR0fXBAWEV90eq6cztj6o4GLMIGIMA4GA1UdDwEB/wQE
+AwIHgDAdBgNVHSUEFjAUBggrBgEFBQcDAQYIKwYBBQUHAwIwHQYDVR0OBBYEFMY1
+dA50oePRPz+ZlU104d/qs+nkMB8GA1UdIwQYMBaAFFuJ0+xZz/7r4ifNmKzxDd8V
+lSlVMBcGA1UdEQEB/wQNMAuCCWxvY2FsaG9zdDAKBggqhkjOPQQDAgNHADBEAiBI
+5U/8/VhW1gtQ5YE+0rZ2vr6/tKxOToql3oi/RGqRlQIgVHhweMsA0A7BsmJkCn0i
+9fjRKHzn0eBB5m0n/vN5y5c=
+-----END CERTIFICATE-----
+subject=
+issuer=CN=Caddy Local Authority - ECC Intermediate
+---
+No client certificate CA names sent
+Peer signing digest: SHA256
+Peer signature type: ecdsa_secp256r1_sha256
+Negotiated TLS1.3 group: X25519MLKEM768
+---
+SSL handshake has read 2359 bytes and written 1533 bytes
+Verification error: unable to get local issuer certificate
+---
+New, TLSv1.3, Cipher is TLS_AES_128_GCM_SHA256
+Protocol: TLSv1.3
+Server public key is 256 bit
+This TLS version forbids renegotiation.
+Compression: NONE
+Expansion: NONE
+No ALPN negotiated
+Early data was not sent
+Verify return code: 20 (unable to get local issuer certificate)
+---
+DONE
+---
+Post-Handshake New Session Ticket arrived:
+SSL-Session:
+    Protocol  : TLSv1.3
+    Cipher    : TLS_AES_128_GCM_SHA256
+    Session-ID: 5215831CC2D87605BBD4B8428B2F8344153AB818DA842B793500919E10FAA9AE
+    Session-ID-ctx: 
+    Resumption PSK: 365F355E62726E5C9E55AEAD6A662B6A3F9630E77535D2D94B712193F39C3A7F
+    PSK identity: None
+    PSK identity hint: None
+    SRP username: None
+    TLS session ticket lifetime hint: 604800 (seconds)
+    TLS session ticket:
+    0000 - 83 ba 08 80 96 54 64 7a-d6 e6 0a 59 49 c9 b0 bc   .....Tdz...YI...
+    0010 - 84 aa b9 ca 1e ad 18 d1-96 1b 44 82 fa 61 f3 43   ..........D..a.C
+    0020 - 2e 0c fd d6 7b eb 95 ab-e3 6b f7 1b 18 06 1c 1c   ....{....k......
+    0030 - 4e 7e 64 2b 59 a2 cf 4d-d8 1f ab 65 38 52 24 8e   N~d+Y..M...e8R$.
+    0040 - cd 0d bf 77 f8 a0 89 f3-7b 09 8b 2a f9 a3 3d 4f   ...w....{..*..=O
+    0050 - 49 f2 9f 7e d3 e9 08 84-3a 30 b3 89 9a e5 ea c7   I..~....:0......
+    0060 - fa 8a d5 4f 19 30 45 19-e6                        ...O.0E..
+
+    Start Time: 1797483129
+    Timeout   : 7200 (sec)
+    Verify return code: 20 (unable to get local issuer certificate)
+    Extended master secret: no
+    Max Early Data: 0
+---
+read R BLOCK
+
+=== 6. NMAP SSL-ENUM-CIPHERS ===
+Starting Nmap 7.80 ( https://nmap.org ) at 2026-12-17 11:52 SE Asia Standard Time
+Nmap scan report for activate.adobe.com (127.0.0.1)
+Host is up (0.0010s latency).
+
+PORT     STATE SERVICE
+8443/tcp open  https-alt
+
+Nmap done: 1 IP address (1 host up) scanned in 2.63 seconds
+

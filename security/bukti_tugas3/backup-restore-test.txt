@@ -1,0 +1,33 @@
+﻿=== UJI BACKUP & RESTORE POSTGRESQL 18 (TUGAS 3 / sec-0.3) ===
+Timestamp: 2026-12-17 11:38:41 +07:00
+Database Sumber: riggisa_db
+Database Uji Restore: riggisa_restore_test
+File Backup Sementara: %TEMP%\riggisa_db_backup_tugas3.sql
+Ukuran File Backup: 72638 bytes
+SHA-256 Checksum: 56172E49AA9E98CD9DC84AC2346237E01790F1DA7B109F758ED0DE2BCAA1C50A
+Durasi Backup (pg_dump): 3573 ms (3.573 s)
+Durasi Restore (psql): 1583 ms (1.584 s)
+Restore Exit Code: 0
+
+=== PERBANDINGAN JUMLAH BARIS TABEL (riggisa_db) ===
+_prisma_migrations|4
+account|9
+auctions|7
+audit_logs|245
+bids|4
+session|10
+users|16
+verification|0
+
+=== PERBANDINGAN JUMLAH BARIS TABEL (riggisa_restore_test) ===
+_prisma_migrations|4
+account|9
+auctions|7
+audit_logs|245
+bids|4
+session|10
+users|16
+verification|0
+
+=== STATUS VERIFIKASI ===
+MATCH: Seluruh jumlah baris tabel pada database restore identik dengan riggisa_db.

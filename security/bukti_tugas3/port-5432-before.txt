@@ -1,0 +1,47 @@
+﻿=== BEFORE: Get-NetTCPConnection LocalPort 5432,3000 ===
+
+LocalAddress LocalPort RemoteAddress RemotePort State  AppliedSetting OwningProcess
+------------ --------- ------------- ---------- -----  -------------- -------------
+::           5432      ::            0          Listen                5640         
+0.0.0.0      5432      0.0.0.0       0          Listen                5640         
+
+
+
+=== BEFORE: netstat -ano (5432 & 3000) ===
+
+  TCP    0.0.0.0:5432           0.0.0.0:0              LISTENING       5640
+  TCP    [::]:5432              [::]:0                 LISTENING       5640
+
+
+
+
+=== BEFORE: nmap -sT -Pn -p 5432,3000 10.7.7.54 ===
+Starting Nmap 7.80 ( https://nmap.org ) at 2026-12-17 11:39 SE Asia Standard Time
+Nmap scan report for 10.7.7.54
+Host is up (0.00s latency).
+
+PORT     STATE    SERVICE
+3000/tcp filtered ppp
+5432/tcp open     postgresql
+
+Nmap done: 1 IP address (1 host up) scanned in 3.69 seconds
+
+=== BEFORE: nmap -sT -Pn -p 5432,3000 127.0.0.1 ===
+Starting Nmap 7.80 ( https://nmap.org ) at 2026-12-17 11:39 SE Asia Standard Time
+Nmap scan report for activate.adobe.com (127.0.0.1)
+nmap.exe : mass_dns: warning: Unable to determine any DNS servers. Reverse DNS is disabled. Try using --system-dns or specify valid 
+servers with --dns-servers
+At line:1 char:388
++ ... t-String; $res2 = & $nmap -sT -Pn -p 5432,3000 127.0.0.1 2>&1 | Out-S ...
++                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (mass_dns: warni...h --dns-servers:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Host is up (0.0050s latency).
+
+PORT     STATE    SERVICE
+3000/tcp filtered ppp
+5432/tcp open     postgresql
+
+Nmap done: 1 IP address (1 host up) scanned in 1.97 seconds
+
