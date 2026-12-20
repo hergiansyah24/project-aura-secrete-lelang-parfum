@@ -1,0 +1,6 @@
+{"waktu":"2026-12-20T22:56:54.890Z","jenis":"login_gagal","email":"b***@contoh.test","rute":"/sign-in/email"}
+{"waktu":"2026-12-20T22:56:59.425Z","jenis":"login_gagal","email":"b***@contoh.test","rute":"/sign-in/email"}
+{"waktu":"2026-12-20T22:56:59.980Z","jenis":"login_gagal","email":"b***@contoh.test","rute":"/sign-in/email"}
+{"waktu":"2026-12-20T22:57:00.897Z","jenis":"login_gagal","email":"b***@contoh.test","rute":"/sign-in/email"}
+{"waktu":"2026-12-20T22:57:01.807Z","jenis":"login_gagal","email":"b***@contoh.test","rute":"/sign-in/email"}
+{"waktu":"2026-12-20T22:57:26.391Z","jenis":"akses_ditolak","userId":"31","itemId":35,"rute":"PATCH /api/v1/auctions/[id]"}

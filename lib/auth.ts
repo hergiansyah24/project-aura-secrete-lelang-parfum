@@ -2,8 +2,10 @@ import bcrypt from "bcryptjs";
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
 import { betterAuth } from "better-auth";
+import { APIError, createAuthMiddleware } from "better-auth/api";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { nextCookies } from "better-auth/next-js";
+import { catatKejadian, samarkanEmail } from "@/lib/log-keamanan";
 import { prisma } from "./prisma";
 import { unstable_rethrow } from "next/navigation";
 
@@ -28,6 +30,29 @@ export const auth = betterAuth({
     database: {
       generateId: "serial",
     },
+  },
+  rateLimit: {
+    enabled: true,
+    window: 60,
+    max: 100,
+    customRules: {
+      "/sign-in/email": {
+        window: 60,
+        max: 5,
+      },
+    },
+  },
+  hooks: {
+    after: createAuthMiddleware(async (ctx) => {
+      if (ctx.path !== "/sign-in/email") return;
+      if (ctx.context.returned instanceof APIError) {
+        const email = String(ctx.body?.email ?? "");
+        catatKejadian("login_gagal", {
+          email: samarkanEmail(email),
+          rute: ctx.path,
+        });
+      }
+    }),
   },
   plugins: [nextCookies()], // wajib plugin terakhir
 });

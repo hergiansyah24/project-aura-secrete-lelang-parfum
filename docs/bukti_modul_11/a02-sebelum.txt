@@ -1,0 +1,7 @@
+Target: http://localhost:3000/
+Status: 200 OK
+HILANG content-security-policy
+HILANG x-content-type-options
+HILANG referrer-policy
+HILANG permissions-policy
+BOCOR  x-powered-by: Next.js

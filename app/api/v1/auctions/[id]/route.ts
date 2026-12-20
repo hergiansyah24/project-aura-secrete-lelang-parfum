@@ -6,6 +6,7 @@ import { syncAuctionStages } from "@/lib/auction-sync";
 import { serializeAuction } from "@/lib/api/auction";
 import { ambilSesi } from "@/lib/dal";
 import { hapusItemMilik } from "@/lib/layanan/item";
+import { catatKejadian } from "@/lib/log-keamanan";
 import { cakupanItem, type Pengguna } from "@/lib/otorisasi";
 import {
   hasPrismaErrorCode,
@@ -83,18 +84,6 @@ export async function PATCH(req: NextRequest, { params }: RouteContext) {
       return parsedId.response;
     }
 
-    const existing = await prisma.auction.findFirst({
-      where: {
-        id: parsedId.id,
-        ...whereCakupan(pengguna),
-      },
-      select: { id: true },
-    });
-
-    if (!existing) {
-      return problem(404, `Lelang dengan ID ${parsedId.id} tidak ditemukan.`);
-    }
-
     const bodyResult = await parseJsonBody(req);
     if (!bodyResult.ok) {
       return bodyResult.response;
@@ -110,18 +99,39 @@ export async function PATCH(req: NextRequest, { params }: RouteContext) {
     }
 
     const { startingPrice, ...rest } = parsed.data;
-    const data: Prisma.AuctionUpdateInput = {
+    const data: Prisma.AuctionUpdateManyMutationInput = {
       ...rest,
       ...(startingPrice !== undefined
         ? { startingPrice: BigInt(startingPrice) }
         : {}),
     };
 
-    const updated = await prisma.auction.update({
-      where: { id: parsedId.id },
+    const cakupan = whereCakupan(pengguna);
+    const hasil = await prisma.auction.updateMany({
+      where: {
+        id: parsedId.id,
+        ...cakupan,
+      },
       data,
+    });
+
+    if (hasil.count === 0) {
+      catatKejadian("akses_ditolak", {
+        userId: pengguna.id,
+        itemId: parsedId.id,
+        rute: "PATCH /api/v1/auctions/[id]",
+      });
+      return problem(404, `Lelang dengan ID ${parsedId.id} tidak ditemukan.`);
+    }
+
+    const updated = await prisma.auction.findUnique({
+      where: { id: parsedId.id },
       include: AUCTION_INCLUDE,
     });
+
+    if (!updated) {
+      return problem(404, `Lelang dengan ID ${parsedId.id} tidak ditemukan.`);
+    }
 
     revalidateTag("auctions", "max");
 

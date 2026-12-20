@@ -1,0 +1,9 @@
+HTTP/1.1 200 OK
+vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch
+content-type: application/json
+Date: Sat, 19 Dec 2026 20:56:37 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"data":{"id":35,"title":"Diubah oleh Budi","perfumeHouse":"Maison Ani","bottleYear":"2026 Limited","concentration":"Extrait de Parfum","volumeMl":50,"description":"Lelang aktif milik Ani untuk pengujian keamanan dan otorisasi Modul 11.","topNotes":"Bergamot, Saffron","heartNotes":"Rose Damascena, Oud","baseNotes":"Ambergris, Sandalwood","imageUrl":"/products/oud-royale.png","startingPrice":2500000,"currentStage":"COMMIT","commitEndTime":"2026-12-22T20:43:33.950Z","revealEndTime":"2026-12-23T20:43:33.950Z","winnerId":null,"winningBidAmount":null,"winningBidHash":null,"createdAt":"2026-12-19T20:43:33.962Z","winner":null,"bidCount":0}}

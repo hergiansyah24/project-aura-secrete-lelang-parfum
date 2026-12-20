@@ -245,7 +245,7 @@ export const auctionQuerySchema = z.object({
     z
       .string({ error: "Parameter search harus berupa teks." })
       .trim()
-      .max(100, "Kata kunci pencarian maksimal 100 karakter.")
+      .max(50, "Kata kunci pencarian maksimal 50 karakter.")
       .optional()
   ),
 

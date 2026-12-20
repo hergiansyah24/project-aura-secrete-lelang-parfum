@@ -197,7 +197,7 @@ function AuctionDetailContent() {
                 {auction.title}
               </h1>
 
-              <p className="text-xs sm:text-sm text-zinc-300 mt-3 leading-relaxed">
+              <p className="text-xs sm:text-sm text-zinc-300 mt-3 leading-relaxed whitespace-pre-line">
                 {auction.description}
               </p>
             </div>
