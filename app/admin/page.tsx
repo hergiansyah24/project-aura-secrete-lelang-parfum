@@ -22,6 +22,8 @@ import {
   ExternalLink,
   Menu,
   Pencil,
+  RefreshCw,
+  Ban,
 } from "lucide-react";
 
 interface AdminAuction {
@@ -83,6 +85,20 @@ interface AdminBid {
     username: string;
   };
 }
+
+interface AdminCryptoKey {
+  id?: number;
+  keyId: string;
+  algorithm: string;
+  purpose: string;
+  status: "ACTIVE" | "ROTATED" | "REVOKED";
+  publicKeyPem: string;
+  fingerprintSha256: string;
+  createdAt: string;
+  rotatedAt: string | null;
+  revokedAt: string | null;
+  revocationReason: string | null;
+}
 export function AdminDashboardPage() {
   const { user, loading: authLoading, logout } = useAuth();
   const [activeTab, setActiveTab] = useState<AdminTab>("auctions");
@@ -94,8 +110,13 @@ export function AdminDashboardPage() {
   const [bids, setBids] = useState<AdminBid[]>([]);
   const [auditLogs, setAuditLogs] = useState<AuditLog[]>([]);
   const [usersList, setUsersList] = useState<AdminUser[]>([]);
+  const [cryptoKeys, setCryptoKeys] = useState<AdminCryptoKey[]>([]);
   const [loading, setLoading] = useState(true);
   const [actionMessage, setActionMessage] = useState<string | null>(null);
+  const [keyActionLoading, setKeyActionLoading] = useState(false);
+  const [revokingKeyId, setRevokingKeyId] = useState<string | null>(null);
+  const [revokeReason, setRevokeReason] = useState("");
+  const [revokeError, setRevokeError] = useState<string | null>(null);
 
   // Filter state for logs
   const [logSeverity, setLogSeverity] = useState("ALL");
@@ -159,6 +180,12 @@ export function AdminDashboardPage() {
         const data = await resUsers.json();
         setUsersList(data.users || []);
       }
+
+      const resKeys = await fetch("/api/admin/keys");
+      if (resKeys.ok) {
+        const data = await resKeys.json();
+        setCryptoKeys(data.keys || []);
+      }
     } catch (err) {
       console.error("Failed to load admin data:", err);
     } finally {
@@ -166,15 +193,80 @@ export function AdminDashboardPage() {
     }
   }, [logSeverity]);
 
+  const isAdmin =
+    user?.role === "admin" || (user?.role as string | undefined) === "ADMIN";
+
   useEffect(() => {
-    if (user?.role !== "admin") return;
+    if (!isAdmin) return;
 
     const timer = window.setTimeout(() => {
       void fetchData();
     }, 0);
 
     return () => window.clearTimeout(timer);
-  }, [user?.role, fetchData]);
+  }, [isAdmin, fetchData]);
+
+  const handleRotateSigningKey = async () => {
+    if (
+      !confirm(
+        "Rotasi kunci Ed25519 sekarang? Kunci ACTIVE saat ini akan berubah menjadi ROTATED (tetap sah untuk verifikasi sertifikat historis) dan kunci baru akan diaktifkan."
+      )
+    ) {
+      return;
+    }
+
+    setKeyActionLoading(true);
+    try {
+      const res = await fetch("/api/admin/keys/rotate", { method: "POST" });
+      const data = await res.json();
+      if (res.ok) {
+        setActionMessage(data.message || "Rotasi kunci berhasil.");
+        void fetchData();
+      } else {
+        alert(data.error || "Gagal merotasi kunci.");
+      }
+    } catch {
+      alert("Gagal menghubungi server untuk rotasi kunci.");
+    } finally {
+      setKeyActionLoading(false);
+    }
+  };
+
+  const handleRevokeSigningKey = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!revokingKeyId) return;
+    setRevokeError(null);
+
+    if (revokeReason.trim().length < 5) {
+      setRevokeError("Alasan pencabutan kunci minimal 5 karakter.");
+      return;
+    }
+
+    setKeyActionLoading(true);
+    try {
+      const res = await fetch(
+        `/api/admin/keys/${encodeURIComponent(revokingKeyId)}/revoke`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ reason: revokeReason.trim() }),
+        }
+      );
+      const data = await res.json();
+      if (res.ok) {
+        setRevokingKeyId(null);
+        setRevokeReason("");
+        setActionMessage(data.message || "Kunci berhasil dicabut (REVOKED).");
+        void fetchData();
+      } else {
+        setRevokeError(data.error || "Gagal mencabut kunci.");
+      }
+    } catch {
+      setRevokeError("Gagal menghubungi server.");
+    } finally {
+      setKeyActionLoading(false);
+    }
+  };
 
   const handleForceStage = async (auctionId: number, targetStage: string) => {
     try {
@@ -485,6 +577,24 @@ export function AdminDashboardPage() {
     [usersList, normalizedQuery]
   );
 
+  const filteredCryptoKeys = useMemo(
+    () =>
+      normalizedQuery
+        ? cryptoKeys.filter((k) =>
+            matches([
+              k.keyId,
+              k.status,
+              k.algorithm,
+              k.purpose,
+              k.fingerprintSha256,
+              k.revocationReason,
+            ])
+          )
+        : cryptoKeys,
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [cryptoKeys, normalizedQuery]
+  );
+
   const flaggedUsersCount = usersList.filter((u) => u.isFlagged).length;
 
   if (authLoading) {
@@ -498,7 +608,7 @@ export function AdminDashboardPage() {
     );
   }
 
-  if (user?.role !== "admin") {
+  if (!user || !isAdmin) {
     return (
       <div className="min-h-screen bg-zinc-950 text-zinc-100 flex flex-col font-sans">
         <Navbar />
@@ -532,6 +642,7 @@ export function AdminDashboardPage() {
           audit: auditLogs.length,
           users: usersList.length,
           flaggedUsers: flaggedUsersCount,
+          keys: cryptoKeys.length,
         }}
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
@@ -673,6 +784,18 @@ export function AdminDashboardPage() {
             >
               <Users className="w-3.5 h-3.5" />
               <span>Pengguna & Anti-Cheat ({usersList.length})</span>
+            </button>
+
+            <button
+              onClick={() => setActiveTab("keys")}
+              className={`px-4 py-2 rounded-xl font-bold transition-colors cursor-pointer whitespace-nowrap flex items-center gap-2 ${
+                activeTab === "keys"
+                  ? "bg-amber-500 text-zinc-950"
+                  : "text-zinc-400 hover:text-zinc-200 bg-zinc-900/60"
+              }`}
+            >
+              <KeyRound className="w-3.5 h-3.5" />
+              <span>Manajemen Kunci ({cryptoKeys.length})</span>
             </button>
           </div>
 
@@ -1178,6 +1301,160 @@ export function AdminDashboardPage() {
                           </td>
                         </tr>
                       ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* TAB 5: CRYPTOGRAPHIC KEY LIFECYCLE MANAGEMENT */}
+          {activeTab === "keys" && (
+            <div className="space-y-5">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-indigo-950/40 border border-indigo-500/30">
+                <div className="space-y-1 text-xs">
+                  <div className="font-bold text-indigo-300 flex items-center gap-1.5">
+                    <KeyRound className="w-4 h-4 text-indigo-400" />
+                    Siklus Hidup Kunci Ed25519 (Envelope AES-256-GCM)
+                  </div>
+                  <p className="text-[11px] text-zinc-300 leading-relaxed max-w-2xl">
+                    Kunci privat Ed25519 selalu dibungkus terenkripsi dengan AEAD
+                    AES-256-GCM dan tidak pernah ditampilkan ke UI. Kunci{" "}
+                    <strong>ACTIVE</strong> digunakan untuk menandatangani resi
+                    komitmen &amp; sertifikat pemenang baru; kunci{" "}
+                    <strong>ROTATED</strong> tetap sah untuk memverifikasi
+                    sertifikat historis; kunci <strong>REVOKED</strong> langsung
+                    ditolak secara <em>fail-closed</em>.
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleRotateSigningKey}
+                  disabled={keyActionLoading}
+                  className="shrink-0 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-xs flex items-center gap-1.5 shadow-md shadow-amber-500/20 transition-colors cursor-pointer disabled:opacity-50"
+                >
+                  <RefreshCw
+                    className={`w-3.5 h-3.5 ${keyActionLoading ? "animate-spin" : ""}`}
+                  />
+                  Rotasi Kunci (Ed25519 Baru)
+                </button>
+              </div>
+
+              <div className="bg-zinc-900/80 border border-zinc-800 rounded-2xl overflow-hidden shadow-xl">
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs font-mono">
+                    <thead>
+                      <tr className="border-b border-zinc-800 text-zinc-400 text-[11px] bg-zinc-950/60">
+                        <th className="py-3 px-3.5">Key ID &amp; Purpose</th>
+                        <th className="py-3 px-3.5">Status</th>
+                        <th className="py-3 px-3.5">Fingerprint SHA-256</th>
+                        <th className="py-3 px-3.5">Riwayat Waktu</th>
+                        <th className="py-3 px-3.5 text-right">Aksi</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-zinc-800/60">
+                      {filteredCryptoKeys.length === 0 ? (
+                        <tr>
+                          <td
+                            colSpan={5}
+                            className="py-8 text-center text-zinc-400 font-sans"
+                          >
+                            Belum ada kunci Ed25519 yang terdaftar. Klik{" "}
+                            <strong>Rotasi Kunci</strong> untuk membuat kunci
+                            aktif pertama.
+                          </td>
+                        </tr>
+                      ) : (
+                        filteredCryptoKeys.map((k) => (
+                          <tr
+                            key={k.keyId}
+                            className="hover:bg-zinc-950/40 transition-colors"
+                          >
+                            <td className="py-3 px-3.5">
+                              <div className="font-bold text-indigo-300">
+                                {k.keyId}
+                              </div>
+                              <div className="text-[10px] text-zinc-400">
+                                {k.algorithm} • {k.purpose}
+                              </div>
+                            </td>
+                            <td className="py-3 px-3.5">
+                              <span
+                                className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                                  k.status === "ACTIVE"
+                                    ? "bg-emerald-950/60 text-emerald-400 border border-emerald-500/40"
+                                    : k.status === "ROTATED"
+                                    ? "bg-amber-950/60 text-amber-300 border border-amber-500/40"
+                                    : "bg-rose-950/60 text-rose-400 border border-rose-500/40"
+                                }`}
+                              >
+                                {k.status}
+                              </span>
+                              {k.revocationReason && (
+                                <div
+                                  className="text-[10px] text-rose-400 font-sans mt-1 max-w-[200px] truncate"
+                                  title={k.revocationReason}
+                                >
+                                  Alasan: {k.revocationReason}
+                                </div>
+                              )}
+                            </td>
+                            <td className="py-3 px-3.5 text-zinc-300 text-[11px]">
+                              <span
+                                className="cursor-help underline decoration-dotted"
+                                title={k.fingerprintSha256}
+                              >
+                                {k.fingerprintSha256.slice(0, 16)}...
+                                {k.fingerprintSha256.slice(-12)}
+                              </span>
+                            </td>
+                            <td className="py-3 px-3.5 text-zinc-400 text-[10px] space-y-0.5 whitespace-nowrap">
+                              <div>
+                                Dibuat:{" "}
+                                {new Date(k.createdAt).toLocaleString("id-ID")}
+                              </div>
+                              {k.rotatedAt && (
+                                <div className="text-amber-300">
+                                  Rotasi:{" "}
+                                  {new Date(k.rotatedAt).toLocaleString("id-ID")}
+                                </div>
+                              )}
+                              {k.revokedAt && (
+                                <div className="text-rose-400">
+                                  Cabut:{" "}
+                                  {new Date(k.revokedAt).toLocaleString("id-ID")}
+                                </div>
+                              )}
+                            </td>
+                            <td className="py-3 px-3.5 text-right">
+                              <button
+                                type="button"
+                                disabled={
+                                  k.status === "REVOKED" || keyActionLoading
+                                }
+                                onClick={() => {
+                                  setRevokeError(null);
+                                  setRevokeReason("");
+                                  setRevokingKeyId(k.keyId);
+                                }}
+                                className={`px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1 transition-colors ${
+                                  k.status === "REVOKED"
+                                    ? "bg-zinc-800/40 text-zinc-600 border border-zinc-800 cursor-not-allowed opacity-50"
+                                    : "bg-rose-900/40 hover:bg-rose-800 text-rose-200 border border-rose-700/60 cursor-pointer"
+                                }`}
+                              >
+                                <Ban className="w-3.5 h-3.5" />
+                                <span>
+                                  {k.status === "REVOKED"
+                                    ? "Dicabut"
+                                    : "Cabut Kunci"}
+                                </span>
+                              </button>
+                            </td>
+                          </tr>
+                        ))
+                      )}
                     </tbody>
                   </table>
                 </div>
@@ -1695,6 +1972,74 @@ export function AdminDashboardPage() {
                   className="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold"
                 >
                   Simpan Perubahan
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Modal Cabut Kunci Kriptografi (Revoke) */}
+      {revokingKeyId && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md px-4">
+          <div className="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
+              <h3 className="text-base font-serif font-bold text-zinc-100 flex items-center gap-2">
+                <Ban className="w-4 h-4 text-rose-400" /> Cabut Kunci (Revoke)
+              </h3>
+              <button
+                type="button"
+                onClick={() => setRevokingKeyId(null)}
+                className="text-zinc-400 hover:text-white cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="p-3 rounded-xl bg-rose-950/60 border border-rose-500/40 text-xs text-rose-300 space-y-1">
+              <p className="font-bold font-mono">{revokingKeyId}</p>
+              <p className="text-[11px]">
+                Peringatan: Setelah dicabut, seluruh tanda tangan yang dibuat
+                dengan kunci ini akan ditolak (<code>KEY_REVOKED</code>) secara
+                permanen.
+              </p>
+            </div>
+
+            {revokeError && (
+              <div className="p-3 rounded-xl bg-rose-950/70 border border-rose-500/50 text-rose-300 text-xs">
+                {revokeError}
+              </div>
+            )}
+
+            <form onSubmit={handleRevokeSigningKey} className="space-y-4 text-xs">
+              <div>
+                <label className="block text-zinc-300 mb-1">
+                  Alasan Pencabutan Kunci (Wajib, min. 5 karakter)
+                </label>
+                <textarea
+                  rows={3}
+                  value={revokeReason}
+                  onChange={(e) => setRevokeReason(e.target.value)}
+                  placeholder="Contoh: Indikasi kebocoran server atau jadwal pencabutan insiden keamanan."
+                  className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-zinc-100 focus:outline-none focus:border-rose-500"
+                  required
+                />
+              </div>
+
+              <div className="flex justify-end gap-2 pt-3 border-t border-zinc-800">
+                <button
+                  type="button"
+                  onClick={() => setRevokingKeyId(null)}
+                  className="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 font-medium cursor-pointer"
+                >
+                  Batal
+                </button>
+                <button
+                  type="submit"
+                  disabled={keyActionLoading}
+                  className="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold cursor-pointer disabled:opacity-50"
+                >
+                  {keyActionLoading ? "Mencabut..." : "Konfirmasi Cabut Kunci"}
                 </button>
               </div>
             </form>

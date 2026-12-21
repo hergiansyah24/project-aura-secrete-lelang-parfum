@@ -14,7 +14,8 @@
     "test:container": "node --experimental-strip-types --test tests/container-security.test.ts",
     "db:test": "dotenv -e .env.test -- prisma migrate deploy",
     "test": "vitest",
-    "test:run": "vitest run"
+    "test:run": "vitest run",
+    "test:tugas3": "vitest run tests/crypto/public-key-mainflow.test.ts tests/crypto/key-management-feature.test.ts"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",

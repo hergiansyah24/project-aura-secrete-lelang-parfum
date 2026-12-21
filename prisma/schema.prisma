@@ -20,6 +20,12 @@ enum BidStatus {
   TAMPERED_REJECTED
 }
 
+enum CryptoKeyStatus {
+  ACTIVE
+  ROTATED
+  REVOKED
+}
+
 model User {
   id                  Int        @id @default(autoincrement())
   name                String     @default("")
@@ -113,9 +119,13 @@ model Auction {
   revealEndTime     DateTime     @map("reveal_end_time")
   winnerId          Int?         @map("winner_id")
   userId            Int?         @map("user_id")
-  winningBidAmount  BigInt?      @map("winning_bid_amount")
-  winningBidHash    String?      @map("winning_bid_hash") @db.VarChar(64)
-  createdAt         DateTime     @default(now()) @map("created_at")
+  winningBidAmount        BigInt?      @map("winning_bid_amount")
+  winningBidHash          String?      @map("winning_bid_hash") @db.VarChar(64)
+  settlementSignature     String?      @map("settlement_signature") @db.Text
+  settlementKeyId         String?      @map("settlement_key_id") @db.VarChar(100)
+  settlementSignedPayload String?      @map("settlement_signed_payload") @db.Text
+  settledAt               DateTime?    @map("settled_at")
+  createdAt               DateTime     @default(now()) @map("created_at")
 
   bids              Bid[]
   winner            User?        @relation("AuctionWinner", fields: [winnerId], references: [id], onDelete: SetNull)
@@ -131,10 +141,13 @@ model Bid {
   userId          Int       @map("user_id")
   commitmentHash  String    @map("commitment_hash") @db.VarChar(64)
   status          BidStatus @default(COMMITTED)
-  revealedAmount  BigInt?   @map("revealed_amount")
-  revealedNonce   String?   @map("revealed_nonce") @db.Text
-  committedAt     DateTime  @default(now()) @map("committed_at")
-  revealedAt      DateTime? @map("revealed_at")
+  revealedAmount      BigInt?   @map("revealed_amount")
+  revealedNonce       String?   @map("revealed_nonce") @db.Text
+  commitSignature     String?   @map("commit_signature") @db.Text
+  commitKeyId         String?   @map("commit_key_id") @db.VarChar(100)
+  commitSignedPayload String?   @map("commit_signed_payload") @db.Text
+  committedAt         DateTime  @default(now()) @map("committed_at")
+  revealedAt          DateTime? @map("revealed_at")
 
   auction         Auction   @relation(fields: [auctionId], references: [id], onDelete: Cascade)
   user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -159,4 +172,22 @@ model AuditLog {
 
   @@index([createdAt])
   @@map("audit_logs")
+}
+
+model CryptoKey {
+  id                 Int             @id @default(autoincrement())
+  keyId              String          @unique @map("key_id") @db.VarChar(100)
+  algorithm          String          @default("Ed25519") @db.VarChar(50)
+  purpose            String          @default("AUCTION_SIGNING") @db.VarChar(100)
+  status             CryptoKeyStatus @default(ACTIVE)
+  publicKeyPem       String          @map("public_key_pem") @db.Text
+  privateKeyEnvelope String          @map("private_key_envelope") @db.Text
+  fingerprintSha256  String          @map("fingerprint_sha256") @db.VarChar(64)
+  createdAt          DateTime        @default(now()) @map("created_at")
+  rotatedAt          DateTime?       @map("rotated_at")
+  revokedAt          DateTime?       @map("revoked_at")
+  revocationReason   String?         @map("revocation_reason") @db.Text
+
+  @@index([status, purpose])
+  @@map("crypto_keys")
 }

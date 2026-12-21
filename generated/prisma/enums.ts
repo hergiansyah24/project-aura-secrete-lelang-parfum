@@ -25,3 +25,12 @@ export const BidStatus = {
 } as const
 
 export type BidStatus = (typeof BidStatus)[keyof typeof BidStatus]
+
+
+export const CryptoKeyStatus = {
+  ACTIVE: 'ACTIVE',
+  ROTATED: 'ROTATED',
+  REVOKED: 'REVOKED'
+} as const
+
+export type CryptoKeyStatus = (typeof CryptoKeyStatus)[keyof typeof CryptoKeyStatus]

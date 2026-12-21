@@ -46,6 +46,10 @@ interface AuctionDetail {
   winner_username?: string | null;
   winning_bid_amount?: number | null;
   winning_bid_hash?: string | null;
+  settlement_signature?: string | null;
+  settlement_key_id?: string | null;
+  settlement_signed_payload?: string | null;
+  settled_at?: string | null;
 }
 
 interface BidLedgerItem {
@@ -424,8 +428,7 @@ function AuctionDetailContent() {
           }}
           onClose={() => setShowCommitModal(false)}
           onSuccess={() => {
-            setShowCommitModal(false);
-            fetchAuction();
+            void fetchAuction();
           }}
         />
       )}
@@ -454,7 +457,15 @@ function AuctionDetailContent() {
             winning_bid_amount: auction.winning_bid_amount,
             winning_bid_hash: auction.winning_bid_hash,
             winner_username: auction.winner_username,
+            settlement_signature: auction.settlement_signature,
+            settlement_key_id: auction.settlement_key_id,
+            settlement_signed_payload: auction.settlement_signed_payload,
+            settled_at: auction.settled_at,
           }}
+          revealedNonce={
+            bids.find((b) => b.user_id === auction.winner_id)
+              ?.public_revealed_nonce ?? null
+          }
           onClose={() => setShowVerifyModal(false)}
         />
       )}

@@ -6,6 +6,21 @@
  * The bid amount and secret nonce never touch the network during the Commit Phase!
  */
 
+export interface SignedCommitReceipt {
+  domain: string;
+  algorithm: string;
+  keyId: string;
+  fingerprintSha256: string;
+  signature: string;
+  payload: {
+    auctionId: number;
+    userId: number;
+    commitmentHash: string;
+    committedAt: string;
+  };
+  canonicalPayload: string;
+}
+
 export interface BidProof {
   auctionId: number;
   auctionTitle: string;
@@ -13,6 +28,7 @@ export interface BidProof {
   nonce: string;
   commitmentHash: string;
   timestamp: string;
+  signedReceipt?: SignedCommitReceipt | null;
 }
 
 /**
@@ -106,11 +122,14 @@ export function downloadBidProofFile(proof: BidProof): void {
       JSON.stringify(
         {
           application: "Riggisa parfume Secrète — Rare Perfume Sealed-Bid Auction",
-          cryptographicProtocol: "SHA-256 Commit-Reveal Scheme",
+          cryptographicProtocol: proof.signedReceipt
+            ? "SHA-256 Commit-Reveal Scheme + Ed25519 Signed Commit Receipt"
+            : "SHA-256 Commit-Reveal Scheme",
           receipt: {
             ...proof,
             verificationFormula: "SHA256(auctionId + ':' + bidAmount + ':' + nonce) === commitmentHash",
           },
+          ...(proof.signedReceipt ? { signedReceipt: proof.signedReceipt } : {}),
         },
         null,
         2

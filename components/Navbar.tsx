@@ -165,6 +165,16 @@ export function Navbar() {
               <HelpCircle className="h-4 w-4 text-[#9E472A]" aria-hidden="true" />
               <span>Kripto ✦</span>
             </button>
+            <Link
+              href="/verify-certificate"
+              aria-current={pathname === "/verify-certificate" ? "page" : undefined}
+              className={`${desktopItem} ${
+                pathname === "/verify-certificate" ? desktopActive : desktopIdle
+              }`}
+            >
+              <ShieldCheck className="h-4 w-4 text-[#9E472A]" aria-hidden="true" />
+              <span>Verifikasi Sertifikat</span>
+            </Link>
 
             {user && (
               <Link
@@ -335,6 +345,10 @@ export function Navbar() {
           <HelpCircle className="h-[18px] w-[18px] text-[#9E472A]" aria-hidden="true" />
           Protokol Commit-Reveal
         </button>
+        <Link href="/verify-certificate" onClick={closeMore} className={sheetRow}>
+          <ShieldCheck className="h-[18px] w-[18px] text-[#9E472A]" aria-hidden="true" />
+          Verifikasi Sertifikat
+        </Link>
         <button
           type="button"
           onClick={() => {

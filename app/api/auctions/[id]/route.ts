@@ -73,6 +73,10 @@ export async function GET(
           ? Number(auction.winningBidAmount)
           : null,
       winning_bid_hash: auction.winningBidHash,
+      settlement_signature: auction.settlementSignature,
+      settlement_key_id: auction.settlementKeyId,
+      settlement_signed_payload: auction.settlementSignedPayload,
+      settled_at: auction.settledAt,
       created_at: auction.createdAt,
       winner_username: auction.winner?.username ?? null,
     };

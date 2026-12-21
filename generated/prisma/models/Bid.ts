@@ -48,6 +48,9 @@ export type BidMinAggregateOutputType = {
   status: $Enums.BidStatus | null
   revealedAmount: bigint | null
   revealedNonce: string | null
+  commitSignature: string | null
+  commitKeyId: string | null
+  commitSignedPayload: string | null
   committedAt: Date | null
   revealedAt: Date | null
 }
@@ -60,6 +63,9 @@ export type BidMaxAggregateOutputType = {
   status: $Enums.BidStatus | null
   revealedAmount: bigint | null
   revealedNonce: string | null
+  commitSignature: string | null
+  commitKeyId: string | null
+  commitSignedPayload: string | null
   committedAt: Date | null
   revealedAt: Date | null
 }
@@ -72,6 +78,9 @@ export type BidCountAggregateOutputType = {
   status: number
   revealedAmount: number
   revealedNonce: number
+  commitSignature: number
+  commitKeyId: number
+  commitSignedPayload: number
   committedAt: number
   revealedAt: number
   _all: number
@@ -100,6 +109,9 @@ export type BidMinAggregateInputType = {
   status?: true
   revealedAmount?: true
   revealedNonce?: true
+  commitSignature?: true
+  commitKeyId?: true
+  commitSignedPayload?: true
   committedAt?: true
   revealedAt?: true
 }
@@ -112,6 +124,9 @@ export type BidMaxAggregateInputType = {
   status?: true
   revealedAmount?: true
   revealedNonce?: true
+  commitSignature?: true
+  commitKeyId?: true
+  commitSignedPayload?: true
   committedAt?: true
   revealedAt?: true
 }
@@ -124,6 +139,9 @@ export type BidCountAggregateInputType = {
   status?: true
   revealedAmount?: true
   revealedNonce?: true
+  commitSignature?: true
+  commitKeyId?: true
+  commitSignedPayload?: true
   committedAt?: true
   revealedAt?: true
   _all?: true
@@ -223,6 +241,9 @@ export type BidGroupByOutputType = {
   status: $Enums.BidStatus
   revealedAmount: bigint | null
   revealedNonce: string | null
+  commitSignature: string | null
+  commitKeyId: string | null
+  commitSignedPayload: string | null
   committedAt: Date
   revealedAt: Date | null
   _count: BidCountAggregateOutputType | null
@@ -258,6 +279,9 @@ export type BidWhereInput = {
   status?: Prisma.EnumBidStatusFilter<"Bid"> | $Enums.BidStatus
   revealedAmount?: Prisma.BigIntNullableFilter<"Bid"> | bigint | number | null
   revealedNonce?: Prisma.StringNullableFilter<"Bid"> | string | null
+  commitSignature?: Prisma.StringNullableFilter<"Bid"> | string | null
+  commitKeyId?: Prisma.StringNullableFilter<"Bid"> | string | null
+  commitSignedPayload?: Prisma.StringNullableFilter<"Bid"> | string | null
   committedAt?: Prisma.DateTimeFilter<"Bid"> | Date | string
   revealedAt?: Prisma.DateTimeNullableFilter<"Bid"> | Date | string | null
   auction?: Prisma.XOR<Prisma.AuctionScalarRelationFilter, Prisma.AuctionWhereInput>
@@ -272,6 +296,9 @@ export type BidOrderByWithRelationInput = {
   status?: Prisma.SortOrder
   revealedAmount?: Prisma.SortOrderInput | Prisma.SortOrder
   revealedNonce?: Prisma.SortOrderInput | Prisma.SortOrder
+  commitSignature?: Prisma.SortOrderInput | Prisma.SortOrder
+  commitKeyId?: Prisma.SortOrderInput | Prisma.SortOrder
+  commitSignedPayload?: Prisma.SortOrderInput | Prisma.SortOrder
   committedAt?: Prisma.SortOrder
   revealedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   auction?: Prisma.AuctionOrderByWithRelationInput
@@ -290,6 +317,9 @@ export type BidWhereUniqueInput = Prisma.AtLeast<{
   status?: Prisma.EnumBidStatusFilter<"Bid"> | $Enums.BidStatus
   revealedAmount?: Prisma.BigIntNullableFilter<"Bid"> | bigint | number | null
   revealedNonce?: Prisma.StringNullableFilter<"Bid"> | string | null
+  commitSignature?: Prisma.StringNullableFilter<"Bid"> | string | null
+  commitKeyId?: Prisma.StringNullableFilter<"Bid"> | string | null
+  commitSignedPayload?: Prisma.StringNullableFilter<"Bid"> | string | null
   committedAt?: Prisma.DateTimeFilter<"Bid"> | Date | string
   revealedAt?: Prisma.DateTimeNullableFilter<"Bid"> | Date | string | null
   auction?: Prisma.XOR<Prisma.AuctionScalarRelationFilter, Prisma.AuctionWhereInput>
@@ -304,6 +334,9 @@ export type BidOrderByWithAggregationInput = {
   status?: Prisma.SortOrder
   revealedAmount?: Prisma.SortOrderInput | Prisma.SortOrder
   revealedNonce?: Prisma.SortOrderInput | Prisma.SortOrder
+  commitSignature?: Prisma.SortOrderInput | Prisma.SortOrder
+  commitKeyId?: Prisma.SortOrderInput | Prisma.SortOrder
+  commitSignedPayload?: Prisma.SortOrderInput | Prisma.SortOrder
   committedAt?: Prisma.SortOrder
   revealedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.BidCountOrderByAggregateInput
@@ -324,6 +357,9 @@ export type BidScalarWhereWithAggregatesInput = {
   status?: Prisma.EnumBidStatusWithAggregatesFilter<"Bid"> | $Enums.BidStatus
   revealedAmount?: Prisma.BigIntNullableWithAggregatesFilter<"Bid"> | bigint | number | null
   revealedNonce?: Prisma.StringNullableWithAggregatesFilter<"Bid"> | string | null
+  commitSignature?: Prisma.StringNullableWithAggregatesFilter<"Bid"> | string | null
+  commitKeyId?: Prisma.StringNullableWithAggregatesFilter<"Bid"> | string | null
+  commitSignedPayload?: Prisma.StringNullableWithAggregatesFilter<"Bid"> | string | null
   committedAt?: Prisma.DateTimeWithAggregatesFilter<"Bid"> | Date | string
   revealedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Bid"> | Date | string | null
 }
@@ -333,6 +369,9 @@ export type BidCreateInput = {
   status?: $Enums.BidStatus
   revealedAmount?: bigint | number | null
   revealedNonce?: string | null
+  commitSignature?: string | null
+  commitKeyId?: string | null
+  commitSignedPayload?: string | null
   committedAt?: Date | string
   revealedAt?: Date | string | null
   auction: Prisma.AuctionCreateNestedOneWithoutBidsInput
@@ -347,6 +386,9 @@ export type BidUncheckedCreateInput = {
   status?: $Enums.BidStatus
   revealedAmount?: bigint | number | null
   revealedNonce?: string | null
+  commitSignature?: string | null
+  commitKeyId?: string | null
+  commitSignedPayload?: string | null
   committedAt?: Date | string
   revealedAt?: Date | string | null
 }
@@ -356,6 +398,9 @@ export type BidUpdateInput = {
   status?: Prisma.EnumBidStatusFieldUpdateOperationsInput | $Enums.BidStatus
   revealedAmount?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   revealedNonce?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  commitSignature?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  commitKeyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  commitSignedPayload?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   committedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   revealedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   auction?: Prisma.AuctionUpdateOneRequiredWithoutBidsNestedInput
@@ -370,6 +415,9 @@ export type BidUncheckedUpdateInput = {
   status?: Prisma.EnumBidStatusFieldUpdateOperationsInput | $Enums.BidStatus
   revealedAmount?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   revealedNonce?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  commitSignature?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  commitKeyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  commitSignedPayload?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   committedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   revealedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
@@ -382,6 +430,9 @@ export type BidCreateManyInput = {
   status?: $Enums.BidStatus
   revealedAmount?: bigint | number | null
   revealedNonce?: string | null
+  commitSignature?: string | null
+  commitKeyId?: string | null
+  commitSignedPayload?: string | null
   committedAt?: Date | string
   revealedAt?: Date | string | null
 }
@@ -391,6 +442,9 @@ export type BidUpdateManyMutationInput = {
   status?: Prisma.EnumBidStatusFieldUpdateOperationsInput | $Enums.BidStatus
   revealedAmount?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   revealedNonce?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  commitSignature?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  commitKeyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  commitSignedPayload?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   committedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   revealedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
@@ -403,6 +457,9 @@ export type BidUncheckedUpdateManyInput = {
   status?: Prisma.EnumBidStatusFieldUpdateOperationsInput | $Enums.BidStatus
   revealedAmount?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   revealedNonce?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  commitSignature?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  commitKeyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  commitSignedPayload?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   committedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   revealedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
@@ -430,6 +487,9 @@ export type BidCountOrderByAggregateInput = {
   status?: Prisma.SortOrder
   revealedAmount?: Prisma.SortOrder
   revealedNonce?: Prisma.SortOrder
+  commitSignature?: Prisma.SortOrder
+  commitKeyId?: Prisma.SortOrder
+  commitSignedPayload?: Prisma.SortOrder
   committedAt?: Prisma.SortOrder
   revealedAt?: Prisma.SortOrder
 }
@@ -449,6 +509,9 @@ export type BidMaxOrderByAggregateInput = {
   status?: Prisma.SortOrder
   revealedAmount?: Prisma.SortOrder
   revealedNonce?: Prisma.SortOrder
+  commitSignature?: Prisma.SortOrder
+  commitKeyId?: Prisma.SortOrder
+  commitSignedPayload?: Prisma.SortOrder
   committedAt?: Prisma.SortOrder
   revealedAt?: Prisma.SortOrder
 }
@@ -461,6 +524,9 @@ export type BidMinOrderByAggregateInput = {
   status?: Prisma.SortOrder
   revealedAmount?: Prisma.SortOrder
   revealedNonce?: Prisma.SortOrder
+  commitSignature?: Prisma.SortOrder
+  commitKeyId?: Prisma.SortOrder
+  commitSignedPayload?: Prisma.SortOrder
   committedAt?: Prisma.SortOrder
   revealedAt?: Prisma.SortOrder
 }
@@ -565,6 +631,9 @@ export type BidCreateWithoutUserInput = {
   status?: $Enums.BidStatus
   revealedAmount?: bigint | number | null
   revealedNonce?: string | null
+  commitSignature?: string | null
+  commitKeyId?: string | null
+  commitSignedPayload?: string | null
   committedAt?: Date | string
   revealedAt?: Date | string | null
   auction: Prisma.AuctionCreateNestedOneWithoutBidsInput
@@ -577,6 +646,9 @@ export type BidUncheckedCreateWithoutUserInput = {
   status?: $Enums.BidStatus
   revealedAmount?: bigint | number | null
   revealedNonce?: string | null
+  commitSignature?: string | null
+  commitKeyId?: string | null
+  commitSignedPayload?: string | null
   committedAt?: Date | string
   revealedAt?: Date | string | null
 }
@@ -618,6 +690,9 @@ export type BidScalarWhereInput = {
   status?: Prisma.EnumBidStatusFilter<"Bid"> | $Enums.BidStatus
   revealedAmount?: Prisma.BigIntNullableFilter<"Bid"> | bigint | number | null
   revealedNonce?: Prisma.StringNullableFilter<"Bid"> | string | null
+  commitSignature?: Prisma.StringNullableFilter<"Bid"> | string | null
+  commitKeyId?: Prisma.StringNullableFilter<"Bid"> | string | null
+  commitSignedPayload?: Prisma.StringNullableFilter<"Bid"> | string | null
   committedAt?: Prisma.DateTimeFilter<"Bid"> | Date | string
   revealedAt?: Prisma.DateTimeNullableFilter<"Bid"> | Date | string | null
 }
@@ -627,6 +702,9 @@ export type BidCreateWithoutAuctionInput = {
   status?: $Enums.BidStatus
   revealedAmount?: bigint | number | null
   revealedNonce?: string | null
+  commitSignature?: string | null
+  commitKeyId?: string | null
+  commitSignedPayload?: string | null
   committedAt?: Date | string
   revealedAt?: Date | string | null
   user: Prisma.UserCreateNestedOneWithoutBidsInput
@@ -639,6 +717,9 @@ export type BidUncheckedCreateWithoutAuctionInput = {
   status?: $Enums.BidStatus
   revealedAmount?: bigint | number | null
   revealedNonce?: string | null
+  commitSignature?: string | null
+  commitKeyId?: string | null
+  commitSignedPayload?: string | null
   committedAt?: Date | string
   revealedAt?: Date | string | null
 }
@@ -676,6 +757,9 @@ export type BidCreateManyUserInput = {
   status?: $Enums.BidStatus
   revealedAmount?: bigint | number | null
   revealedNonce?: string | null
+  commitSignature?: string | null
+  commitKeyId?: string | null
+  commitSignedPayload?: string | null
   committedAt?: Date | string
   revealedAt?: Date | string | null
 }
@@ -685,6 +769,9 @@ export type BidUpdateWithoutUserInput = {
   status?: Prisma.EnumBidStatusFieldUpdateOperationsInput | $Enums.BidStatus
   revealedAmount?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   revealedNonce?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  commitSignature?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  commitKeyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  commitSignedPayload?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   committedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   revealedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   auction?: Prisma.AuctionUpdateOneRequiredWithoutBidsNestedInput
@@ -697,6 +784,9 @@ export type BidUncheckedUpdateWithoutUserInput = {
   status?: Prisma.EnumBidStatusFieldUpdateOperationsInput | $Enums.BidStatus
   revealedAmount?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   revealedNonce?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  commitSignature?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  commitKeyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  commitSignedPayload?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   committedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   revealedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
@@ -708,6 +798,9 @@ export type BidUncheckedUpdateManyWithoutUserInput = {
   status?: Prisma.EnumBidStatusFieldUpdateOperationsInput | $Enums.BidStatus
   revealedAmount?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   revealedNonce?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  commitSignature?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  commitKeyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  commitSignedPayload?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   committedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   revealedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
@@ -719,6 +812,9 @@ export type BidCreateManyAuctionInput = {
   status?: $Enums.BidStatus
   revealedAmount?: bigint | number | null
   revealedNonce?: string | null
+  commitSignature?: string | null
+  commitKeyId?: string | null
+  commitSignedPayload?: string | null
   committedAt?: Date | string
   revealedAt?: Date | string | null
 }
@@ -728,6 +824,9 @@ export type BidUpdateWithoutAuctionInput = {
   status?: Prisma.EnumBidStatusFieldUpdateOperationsInput | $Enums.BidStatus
   revealedAmount?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   revealedNonce?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  commitSignature?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  commitKeyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  commitSignedPayload?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   committedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   revealedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   user?: Prisma.UserUpdateOneRequiredWithoutBidsNestedInput
@@ -740,6 +839,9 @@ export type BidUncheckedUpdateWithoutAuctionInput = {
   status?: Prisma.EnumBidStatusFieldUpdateOperationsInput | $Enums.BidStatus
   revealedAmount?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   revealedNonce?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  commitSignature?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  commitKeyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  commitSignedPayload?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   committedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   revealedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
@@ -751,6 +853,9 @@ export type BidUncheckedUpdateManyWithoutAuctionInput = {
   status?: Prisma.EnumBidStatusFieldUpdateOperationsInput | $Enums.BidStatus
   revealedAmount?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   revealedNonce?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  commitSignature?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  commitKeyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  commitSignedPayload?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   committedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   revealedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
@@ -765,6 +870,9 @@ export type BidSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = ru
   status?: boolean
   revealedAmount?: boolean
   revealedNonce?: boolean
+  commitSignature?: boolean
+  commitKeyId?: boolean
+  commitSignedPayload?: boolean
   committedAt?: boolean
   revealedAt?: boolean
   auction?: boolean | Prisma.AuctionDefaultArgs<ExtArgs>
@@ -779,6 +887,9 @@ export type BidSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extension
   status?: boolean
   revealedAmount?: boolean
   revealedNonce?: boolean
+  commitSignature?: boolean
+  commitKeyId?: boolean
+  commitSignedPayload?: boolean
   committedAt?: boolean
   revealedAt?: boolean
   auction?: boolean | Prisma.AuctionDefaultArgs<ExtArgs>
@@ -793,6 +904,9 @@ export type BidSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extension
   status?: boolean
   revealedAmount?: boolean
   revealedNonce?: boolean
+  commitSignature?: boolean
+  commitKeyId?: boolean
+  commitSignedPayload?: boolean
   committedAt?: boolean
   revealedAt?: boolean
   auction?: boolean | Prisma.AuctionDefaultArgs<ExtArgs>
@@ -807,11 +921,14 @@ export type BidSelectScalar = {
   status?: boolean
   revealedAmount?: boolean
   revealedNonce?: boolean
+  commitSignature?: boolean
+  commitKeyId?: boolean
+  commitSignedPayload?: boolean
   committedAt?: boolean
   revealedAt?: boolean
 }
 
-export type BidOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "auctionId" | "userId" | "commitmentHash" | "status" | "revealedAmount" | "revealedNonce" | "committedAt" | "revealedAt", ExtArgs["result"]["bid"]>
+export type BidOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "auctionId" | "userId" | "commitmentHash" | "status" | "revealedAmount" | "revealedNonce" | "commitSignature" | "commitKeyId" | "commitSignedPayload" | "committedAt" | "revealedAt", ExtArgs["result"]["bid"]>
 export type BidInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   auction?: boolean | Prisma.AuctionDefaultArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -839,6 +956,9 @@ export type $BidPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
     status: $Enums.BidStatus
     revealedAmount: bigint | null
     revealedNonce: string | null
+    commitSignature: string | null
+    commitKeyId: string | null
+    commitSignedPayload: string | null
     committedAt: Date
     revealedAt: Date | null
   }, ExtArgs["result"]["bid"]>
@@ -1273,6 +1393,9 @@ export interface BidFieldRefs {
   readonly status: Prisma.FieldRef<"Bid", 'BidStatus'>
   readonly revealedAmount: Prisma.FieldRef<"Bid", 'BigInt'>
   readonly revealedNonce: Prisma.FieldRef<"Bid", 'String'>
+  readonly commitSignature: Prisma.FieldRef<"Bid", 'String'>
+  readonly commitKeyId: Prisma.FieldRef<"Bid", 'String'>
+  readonly commitSignedPayload: Prisma.FieldRef<"Bid", 'String'>
   readonly committedAt: Prisma.FieldRef<"Bid", 'DateTime'>
   readonly revealedAt: Prisma.FieldRef<"Bid", 'DateTime'>
 }

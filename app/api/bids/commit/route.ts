@@ -4,6 +4,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limiter";
 import { recordAuditLog } from "@/lib/audit";
 import { syncAuctionStages } from "@/lib/auction-sync";
+import { signWithActiveKey } from "@/lib/key-manager";
 
 export async function POST(req: NextRequest) {
   try {
@@ -131,6 +132,27 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    // Sign canonical commitment receipt using active Ed25519 key.
+    const committedAt = new Date();
+    const commitReceiptPayload = {
+      auctionId: parsedAuctionId,
+      userId: currentUser.id,
+      commitmentHash: normalizedHash,
+      committedAt: committedAt.toISOString(),
+    };
+
+    const signed = await signWithActiveKey(
+      "BID_COMMIT_RECEIPT",
+      commitReceiptPayload,
+      {
+        actor: {
+          userId: currentUser.id,
+          userEmail: currentUser.email,
+          ipAddress: ip,
+        },
+      }
+    );
+
     // Save or update the user's commitment.
     // Bid amount and nonce are not sent during this phase.
     await prisma.bid.upsert({
@@ -143,14 +165,20 @@ export async function POST(req: NextRequest) {
       update: {
         commitmentHash: normalizedHash,
         status: "COMMITTED",
-        committedAt: new Date(),
+        committedAt,
+        commitSignature: signed.signature,
+        commitKeyId: signed.keyId,
+        commitSignedPayload: signed.canonicalPayload,
       },
       create: {
         auctionId: parsedAuctionId,
         userId: currentUser.id,
         commitmentHash: normalizedHash,
         status: "COMMITTED",
-        committedAt: new Date(),
+        committedAt,
+        commitSignature: signed.signature,
+        commitKeyId: signed.keyId,
+        commitSignedPayload: signed.canonicalPayload,
       },
     });
 
@@ -164,7 +192,9 @@ export async function POST(req: NextRequest) {
         auctionId: parsedAuctionId,
         auctionTitle: auction.title,
         commitmentHash: normalizedHash,
-        cryptographicScheme: "SHA-256 Sealed Hash Commitment",
+        cryptographicScheme: "SHA-256 Sealed Hash Commitment + Ed25519 Receipt",
+        commitKeyId: signed.keyId,
+        signatureAlgorithm: signed.algorithm,
       },
       ipAddress: ip,
     });
@@ -172,8 +202,17 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({
       success: true,
       message:
-        "Komitmen penawaran terenkripsi SHA-256 berhasil dicatat di server.",
+        "Komitmen penawaran terenkripsi SHA-256 berhasil dicatat dan ditandatangani Ed25519 di server.",
       commitmentHash: normalizedHash,
+      signedReceipt: {
+        domain: signed.domain,
+        algorithm: signed.algorithm,
+        keyId: signed.keyId,
+        fingerprintSha256: signed.fingerprintSha256,
+        signature: signed.signature,
+        payload: commitReceiptPayload,
+        canonicalPayload: signed.canonicalPayload,
+      },
     });
   } catch (error) {
     console.error("Bid commit error:", error);

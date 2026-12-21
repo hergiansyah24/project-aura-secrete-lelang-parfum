@@ -8,6 +8,7 @@ import {
   Crown,
   EyeOff,
   Globe,
+  KeyRound,
   LogOut,
   Search,
   Store,
@@ -27,7 +28,7 @@ import {
 
 const BRAND_NAME = "Riggisa Parfume"; // ganti di sini jika nama brand berubah
 
-export type AdminTab = "auctions" | "bids" | "monitoring" | "audit" | "users";
+export type AdminTab = "auctions" | "bids" | "monitoring" | "audit" | "users" | "keys";
 
 interface AdminSidebarProps {
   activeTab: AdminTab;
@@ -38,6 +39,7 @@ interface AdminSidebarProps {
   audit: number;
   users: number;
   flaggedUsers: number;
+  keys?: number;
 };
   searchQuery: string;
   onSearchChange: (query: string) => void;
@@ -54,6 +56,7 @@ const NAV_ITEMS: { id: AdminTab; label: string; icon: typeof Crown }[] = [
   { id: "monitoring", label: "Monitor Zero-Knowledge", icon: EyeOff },
   { id: "audit", label: "Audit Log Siber", icon: Terminal },
   { id: "users", label: "Pengguna & Anti-Cheat", icon: Users },
+  { id: "keys", label: "Manajemen Kunci", icon: KeyRound },
 ];
 
 const SHORTCUTS = [
@@ -96,6 +99,9 @@ export function AdminSidebar({
       return counts.flaggedUsers > 0
         ? { value: counts.flaggedUsers, danger: true, hint: "pengguna ditandai" }
         : { value: counts.users, danger: false, hint: "pengguna" };
+    }
+    if (id === "keys") {
+      return { value: counts.keys ?? 0, danger: false, hint: "kunci kriptografi" };
     }
     return { value: 0, danger: false, hint: "" };
   };

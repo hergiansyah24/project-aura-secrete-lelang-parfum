@@ -290,6 +290,23 @@ export type EnumBidStatusWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumBidStatusFilter<$PrismaModel>
 }
 
+export type EnumCryptoKeyStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.CryptoKeyStatus | Prisma.EnumCryptoKeyStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.CryptoKeyStatus[] | Prisma.ListEnumCryptoKeyStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CryptoKeyStatus[] | Prisma.ListEnumCryptoKeyStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCryptoKeyStatusFilter<$PrismaModel> | $Enums.CryptoKeyStatus
+}
+
+export type EnumCryptoKeyStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.CryptoKeyStatus | Prisma.EnumCryptoKeyStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.CryptoKeyStatus[] | Prisma.ListEnumCryptoKeyStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CryptoKeyStatus[] | Prisma.ListEnumCryptoKeyStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCryptoKeyStatusWithAggregatesFilter<$PrismaModel> | $Enums.CryptoKeyStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumCryptoKeyStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumCryptoKeyStatusFilter<$PrismaModel>
+}
+
 export type NestedIntFilter<$PrismaModel = never> = {
   equals?: number | Prisma.IntFieldRefInput<$PrismaModel>
   in?: number[] | Prisma.ListIntFieldRefInput<$PrismaModel>
@@ -577,6 +594,23 @@ export type NestedEnumBidStatusWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumBidStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumBidStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumCryptoKeyStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.CryptoKeyStatus | Prisma.EnumCryptoKeyStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.CryptoKeyStatus[] | Prisma.ListEnumCryptoKeyStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CryptoKeyStatus[] | Prisma.ListEnumCryptoKeyStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCryptoKeyStatusFilter<$PrismaModel> | $Enums.CryptoKeyStatus
+}
+
+export type NestedEnumCryptoKeyStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.CryptoKeyStatus | Prisma.EnumCryptoKeyStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.CryptoKeyStatus[] | Prisma.ListEnumCryptoKeyStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CryptoKeyStatus[] | Prisma.ListEnumCryptoKeyStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCryptoKeyStatusWithAggregatesFilter<$PrismaModel> | $Enums.CryptoKeyStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumCryptoKeyStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumCryptoKeyStatusFilter<$PrismaModel>
 }
 
 

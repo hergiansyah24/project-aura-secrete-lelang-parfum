@@ -76,3 +76,8 @@ export type Bid = Prisma.BidModel
  * 
  */
 export type AuditLog = Prisma.AuditLogModel
+/**
+ * Model CryptoKey
+ * 
+ */
+export type CryptoKey = Prisma.CryptoKeyModel

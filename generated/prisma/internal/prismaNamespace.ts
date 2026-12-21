@@ -403,7 +403,8 @@ export const ModelName = {
   Verification: 'Verification',
   Auction: 'Auction',
   Bid: 'Bid',
-  AuditLog: 'AuditLog'
+  AuditLog: 'AuditLog',
+  CryptoKey: 'CryptoKey'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -419,7 +420,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "session" | "account" | "verification" | "auction" | "bid" | "auditLog"
+    modelProps: "user" | "session" | "account" | "verification" | "auction" | "bid" | "auditLog" | "cryptoKey"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -941,6 +942,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    CryptoKey: {
+      payload: Prisma.$CryptoKeyPayload<ExtArgs>
+      fields: Prisma.CryptoKeyFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.CryptoKeyFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CryptoKeyPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.CryptoKeyFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CryptoKeyPayload>
+        }
+        findFirst: {
+          args: Prisma.CryptoKeyFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CryptoKeyPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.CryptoKeyFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CryptoKeyPayload>
+        }
+        findMany: {
+          args: Prisma.CryptoKeyFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CryptoKeyPayload>[]
+        }
+        create: {
+          args: Prisma.CryptoKeyCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CryptoKeyPayload>
+        }
+        createMany: {
+          args: Prisma.CryptoKeyCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.CryptoKeyCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CryptoKeyPayload>[]
+        }
+        delete: {
+          args: Prisma.CryptoKeyDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CryptoKeyPayload>
+        }
+        update: {
+          args: Prisma.CryptoKeyUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CryptoKeyPayload>
+        }
+        deleteMany: {
+          args: Prisma.CryptoKeyDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.CryptoKeyUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.CryptoKeyUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CryptoKeyPayload>[]
+        }
+        upsert: {
+          args: Prisma.CryptoKeyUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CryptoKeyPayload>
+        }
+        aggregate: {
+          args: Prisma.CryptoKeyAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateCryptoKey>
+        }
+        groupBy: {
+          args: Prisma.CryptoKeyGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CryptoKeyGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.CryptoKeyCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CryptoKeyCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1066,6 +1141,10 @@ export const AuctionScalarFieldEnum = {
   userId: 'userId',
   winningBidAmount: 'winningBidAmount',
   winningBidHash: 'winningBidHash',
+  settlementSignature: 'settlementSignature',
+  settlementKeyId: 'settlementKeyId',
+  settlementSignedPayload: 'settlementSignedPayload',
+  settledAt: 'settledAt',
   createdAt: 'createdAt'
 } as const
 
@@ -1080,6 +1159,9 @@ export const BidScalarFieldEnum = {
   status: 'status',
   revealedAmount: 'revealedAmount',
   revealedNonce: 'revealedNonce',
+  commitSignature: 'commitSignature',
+  commitKeyId: 'commitKeyId',
+  commitSignedPayload: 'commitSignedPayload',
   committedAt: 'committedAt',
   revealedAt: 'revealedAt'
 } as const
@@ -1099,6 +1181,24 @@ export const AuditLogScalarFieldEnum = {
 } as const
 
 export type AuditLogScalarFieldEnum = (typeof AuditLogScalarFieldEnum)[keyof typeof AuditLogScalarFieldEnum]
+
+
+export const CryptoKeyScalarFieldEnum = {
+  id: 'id',
+  keyId: 'keyId',
+  algorithm: 'algorithm',
+  purpose: 'purpose',
+  status: 'status',
+  publicKeyPem: 'publicKeyPem',
+  privateKeyEnvelope: 'privateKeyEnvelope',
+  fingerprintSha256: 'fingerprintSha256',
+  createdAt: 'createdAt',
+  rotatedAt: 'rotatedAt',
+  revokedAt: 'revokedAt',
+  revocationReason: 'revocationReason'
+} as const
+
+export type CryptoKeyScalarFieldEnum = (typeof CryptoKeyScalarFieldEnum)[keyof typeof CryptoKeyScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -1219,6 +1319,20 @@ export type EnumBidStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$Prisma
  * Reference to a field of type 'BidStatus[]'
  */
 export type ListEnumBidStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BidStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'CryptoKeyStatus'
+ */
+export type EnumCryptoKeyStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CryptoKeyStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'CryptoKeyStatus[]'
+ */
+export type ListEnumCryptoKeyStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CryptoKeyStatus[]'>
     
 
 
@@ -1393,6 +1507,7 @@ export type GlobalOmitConfig = {
   auction?: Prisma.AuctionOmit
   bid?: Prisma.BidOmit
   auditLog?: Prisma.AuditLogOmit
+  cryptoKey?: Prisma.CryptoKeyOmit
 }
 
 /* Types for Logging */

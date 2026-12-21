@@ -57,7 +57,8 @@ export const ModelName = {
   Verification: 'Verification',
   Auction: 'Auction',
   Bid: 'Bid',
-  AuditLog: 'AuditLog'
+  AuditLog: 'AuditLog',
+  CryptoKey: 'CryptoKey'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -162,6 +163,10 @@ export const AuctionScalarFieldEnum = {
   userId: 'userId',
   winningBidAmount: 'winningBidAmount',
   winningBidHash: 'winningBidHash',
+  settlementSignature: 'settlementSignature',
+  settlementKeyId: 'settlementKeyId',
+  settlementSignedPayload: 'settlementSignedPayload',
+  settledAt: 'settledAt',
   createdAt: 'createdAt'
 } as const
 
@@ -176,6 +181,9 @@ export const BidScalarFieldEnum = {
   status: 'status',
   revealedAmount: 'revealedAmount',
   revealedNonce: 'revealedNonce',
+  commitSignature: 'commitSignature',
+  commitKeyId: 'commitKeyId',
+  commitSignedPayload: 'commitSignedPayload',
   committedAt: 'committedAt',
   revealedAt: 'revealedAt'
 } as const
@@ -195,6 +203,24 @@ export const AuditLogScalarFieldEnum = {
 } as const
 
 export type AuditLogScalarFieldEnum = (typeof AuditLogScalarFieldEnum)[keyof typeof AuditLogScalarFieldEnum]
+
+
+export const CryptoKeyScalarFieldEnum = {
+  id: 'id',
+  keyId: 'keyId',
+  algorithm: 'algorithm',
+  purpose: 'purpose',
+  status: 'status',
+  publicKeyPem: 'publicKeyPem',
+  privateKeyEnvelope: 'privateKeyEnvelope',
+  fingerprintSha256: 'fingerprintSha256',
+  createdAt: 'createdAt',
+  rotatedAt: 'rotatedAt',
+  revokedAt: 'revokedAt',
+  revocationReason: 'revocationReason'
+} as const
+
+export type CryptoKeyScalarFieldEnum = (typeof CryptoKeyScalarFieldEnum)[keyof typeof CryptoKeyScalarFieldEnum]
 
 
 export const SortOrder = {

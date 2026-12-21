@@ -64,6 +64,10 @@ export type AuctionMinAggregateOutputType = {
   userId: number | null
   winningBidAmount: bigint | null
   winningBidHash: string | null
+  settlementSignature: string | null
+  settlementKeyId: string | null
+  settlementSignedPayload: string | null
+  settledAt: Date | null
   createdAt: Date | null
 }
 
@@ -87,6 +91,10 @@ export type AuctionMaxAggregateOutputType = {
   userId: number | null
   winningBidAmount: bigint | null
   winningBidHash: string | null
+  settlementSignature: string | null
+  settlementKeyId: string | null
+  settlementSignedPayload: string | null
+  settledAt: Date | null
   createdAt: Date | null
 }
 
@@ -110,6 +118,10 @@ export type AuctionCountAggregateOutputType = {
   userId: number
   winningBidAmount: number
   winningBidHash: number
+  settlementSignature: number
+  settlementKeyId: number
+  settlementSignedPayload: number
+  settledAt: number
   createdAt: number
   _all: number
 }
@@ -153,6 +165,10 @@ export type AuctionMinAggregateInputType = {
   userId?: true
   winningBidAmount?: true
   winningBidHash?: true
+  settlementSignature?: true
+  settlementKeyId?: true
+  settlementSignedPayload?: true
+  settledAt?: true
   createdAt?: true
 }
 
@@ -176,6 +192,10 @@ export type AuctionMaxAggregateInputType = {
   userId?: true
   winningBidAmount?: true
   winningBidHash?: true
+  settlementSignature?: true
+  settlementKeyId?: true
+  settlementSignedPayload?: true
+  settledAt?: true
   createdAt?: true
 }
 
@@ -199,6 +219,10 @@ export type AuctionCountAggregateInputType = {
   userId?: true
   winningBidAmount?: true
   winningBidHash?: true
+  settlementSignature?: true
+  settlementKeyId?: true
+  settlementSignedPayload?: true
+  settledAt?: true
   createdAt?: true
   _all?: true
 }
@@ -309,6 +333,10 @@ export type AuctionGroupByOutputType = {
   userId: number | null
   winningBidAmount: bigint | null
   winningBidHash: string | null
+  settlementSignature: string | null
+  settlementKeyId: string | null
+  settlementSignedPayload: string | null
+  settledAt: Date | null
   createdAt: Date
   _count: AuctionCountAggregateOutputType | null
   _avg: AuctionAvgAggregateOutputType | null
@@ -355,6 +383,10 @@ export type AuctionWhereInput = {
   userId?: Prisma.IntNullableFilter<"Auction"> | number | null
   winningBidAmount?: Prisma.BigIntNullableFilter<"Auction"> | bigint | number | null
   winningBidHash?: Prisma.StringNullableFilter<"Auction"> | string | null
+  settlementSignature?: Prisma.StringNullableFilter<"Auction"> | string | null
+  settlementKeyId?: Prisma.StringNullableFilter<"Auction"> | string | null
+  settlementSignedPayload?: Prisma.StringNullableFilter<"Auction"> | string | null
+  settledAt?: Prisma.DateTimeNullableFilter<"Auction"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Auction"> | Date | string
   bids?: Prisma.BidListRelationFilter
   winner?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
@@ -381,6 +413,10 @@ export type AuctionOrderByWithRelationInput = {
   userId?: Prisma.SortOrderInput | Prisma.SortOrder
   winningBidAmount?: Prisma.SortOrderInput | Prisma.SortOrder
   winningBidHash?: Prisma.SortOrderInput | Prisma.SortOrder
+  settlementSignature?: Prisma.SortOrderInput | Prisma.SortOrder
+  settlementKeyId?: Prisma.SortOrderInput | Prisma.SortOrder
+  settlementSignedPayload?: Prisma.SortOrderInput | Prisma.SortOrder
+  settledAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   bids?: Prisma.BidOrderByRelationAggregateInput
   winner?: Prisma.UserOrderByWithRelationInput
@@ -410,6 +446,10 @@ export type AuctionWhereUniqueInput = Prisma.AtLeast<{
   userId?: Prisma.IntNullableFilter<"Auction"> | number | null
   winningBidAmount?: Prisma.BigIntNullableFilter<"Auction"> | bigint | number | null
   winningBidHash?: Prisma.StringNullableFilter<"Auction"> | string | null
+  settlementSignature?: Prisma.StringNullableFilter<"Auction"> | string | null
+  settlementKeyId?: Prisma.StringNullableFilter<"Auction"> | string | null
+  settlementSignedPayload?: Prisma.StringNullableFilter<"Auction"> | string | null
+  settledAt?: Prisma.DateTimeNullableFilter<"Auction"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Auction"> | Date | string
   bids?: Prisma.BidListRelationFilter
   winner?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
@@ -436,6 +476,10 @@ export type AuctionOrderByWithAggregationInput = {
   userId?: Prisma.SortOrderInput | Prisma.SortOrder
   winningBidAmount?: Prisma.SortOrderInput | Prisma.SortOrder
   winningBidHash?: Prisma.SortOrderInput | Prisma.SortOrder
+  settlementSignature?: Prisma.SortOrderInput | Prisma.SortOrder
+  settlementKeyId?: Prisma.SortOrderInput | Prisma.SortOrder
+  settlementSignedPayload?: Prisma.SortOrderInput | Prisma.SortOrder
+  settledAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.AuctionCountOrderByAggregateInput
   _avg?: Prisma.AuctionAvgOrderByAggregateInput
@@ -467,6 +511,10 @@ export type AuctionScalarWhereWithAggregatesInput = {
   userId?: Prisma.IntNullableWithAggregatesFilter<"Auction"> | number | null
   winningBidAmount?: Prisma.BigIntNullableWithAggregatesFilter<"Auction"> | bigint | number | null
   winningBidHash?: Prisma.StringNullableWithAggregatesFilter<"Auction"> | string | null
+  settlementSignature?: Prisma.StringNullableWithAggregatesFilter<"Auction"> | string | null
+  settlementKeyId?: Prisma.StringNullableWithAggregatesFilter<"Auction"> | string | null
+  settlementSignedPayload?: Prisma.StringNullableWithAggregatesFilter<"Auction"> | string | null
+  settledAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Auction"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Auction"> | Date | string
 }
 
@@ -487,6 +535,10 @@ export type AuctionCreateInput = {
   revealEndTime: Date | string
   winningBidAmount?: bigint | number | null
   winningBidHash?: string | null
+  settlementSignature?: string | null
+  settlementKeyId?: string | null
+  settlementSignedPayload?: string | null
+  settledAt?: Date | string | null
   createdAt?: Date | string
   bids?: Prisma.BidCreateNestedManyWithoutAuctionInput
   winner?: Prisma.UserCreateNestedOneWithoutWonAuctionsInput
@@ -513,6 +565,10 @@ export type AuctionUncheckedCreateInput = {
   userId?: number | null
   winningBidAmount?: bigint | number | null
   winningBidHash?: string | null
+  settlementSignature?: string | null
+  settlementKeyId?: string | null
+  settlementSignedPayload?: string | null
+  settledAt?: Date | string | null
   createdAt?: Date | string
   bids?: Prisma.BidUncheckedCreateNestedManyWithoutAuctionInput
 }
@@ -534,6 +590,10 @@ export type AuctionUpdateInput = {
   revealEndTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   winningBidAmount?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   winningBidHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  settlementSignature?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  settlementKeyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  settlementSignedPayload?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  settledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   bids?: Prisma.BidUpdateManyWithoutAuctionNestedInput
   winner?: Prisma.UserUpdateOneWithoutWonAuctionsNestedInput
@@ -560,6 +620,10 @@ export type AuctionUncheckedUpdateInput = {
   userId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   winningBidAmount?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   winningBidHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  settlementSignature?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  settlementKeyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  settlementSignedPayload?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  settledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   bids?: Prisma.BidUncheckedUpdateManyWithoutAuctionNestedInput
 }
@@ -584,6 +648,10 @@ export type AuctionCreateManyInput = {
   userId?: number | null
   winningBidAmount?: bigint | number | null
   winningBidHash?: string | null
+  settlementSignature?: string | null
+  settlementKeyId?: string | null
+  settlementSignedPayload?: string | null
+  settledAt?: Date | string | null
   createdAt?: Date | string
 }
 
@@ -604,6 +672,10 @@ export type AuctionUpdateManyMutationInput = {
   revealEndTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   winningBidAmount?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   winningBidHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  settlementSignature?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  settlementKeyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  settlementSignedPayload?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  settledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -627,6 +699,10 @@ export type AuctionUncheckedUpdateManyInput = {
   userId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   winningBidAmount?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   winningBidHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  settlementSignature?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  settlementKeyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  settlementSignedPayload?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  settledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -660,6 +736,10 @@ export type AuctionCountOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   winningBidAmount?: Prisma.SortOrder
   winningBidHash?: Prisma.SortOrder
+  settlementSignature?: Prisma.SortOrder
+  settlementKeyId?: Prisma.SortOrder
+  settlementSignedPayload?: Prisma.SortOrder
+  settledAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -692,6 +772,10 @@ export type AuctionMaxOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   winningBidAmount?: Prisma.SortOrder
   winningBidHash?: Prisma.SortOrder
+  settlementSignature?: Prisma.SortOrder
+  settlementKeyId?: Prisma.SortOrder
+  settlementSignedPayload?: Prisma.SortOrder
+  settledAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -715,6 +799,10 @@ export type AuctionMinOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   winningBidAmount?: Prisma.SortOrder
   winningBidHash?: Prisma.SortOrder
+  settlementSignature?: Prisma.SortOrder
+  settlementKeyId?: Prisma.SortOrder
+  settlementSignedPayload?: Prisma.SortOrder
+  settledAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -875,6 +963,10 @@ export type AuctionCreateWithoutWinnerInput = {
   revealEndTime: Date | string
   winningBidAmount?: bigint | number | null
   winningBidHash?: string | null
+  settlementSignature?: string | null
+  settlementKeyId?: string | null
+  settlementSignedPayload?: string | null
+  settledAt?: Date | string | null
   createdAt?: Date | string
   bids?: Prisma.BidCreateNestedManyWithoutAuctionInput
   owner?: Prisma.UserCreateNestedOneWithoutOwnedAuctionsInput
@@ -899,6 +991,10 @@ export type AuctionUncheckedCreateWithoutWinnerInput = {
   userId?: number | null
   winningBidAmount?: bigint | number | null
   winningBidHash?: string | null
+  settlementSignature?: string | null
+  settlementKeyId?: string | null
+  settlementSignedPayload?: string | null
+  settledAt?: Date | string | null
   createdAt?: Date | string
   bids?: Prisma.BidUncheckedCreateNestedManyWithoutAuctionInput
 }
@@ -930,6 +1026,10 @@ export type AuctionCreateWithoutOwnerInput = {
   revealEndTime: Date | string
   winningBidAmount?: bigint | number | null
   winningBidHash?: string | null
+  settlementSignature?: string | null
+  settlementKeyId?: string | null
+  settlementSignedPayload?: string | null
+  settledAt?: Date | string | null
   createdAt?: Date | string
   bids?: Prisma.BidCreateNestedManyWithoutAuctionInput
   winner?: Prisma.UserCreateNestedOneWithoutWonAuctionsInput
@@ -954,6 +1054,10 @@ export type AuctionUncheckedCreateWithoutOwnerInput = {
   winnerId?: number | null
   winningBidAmount?: bigint | number | null
   winningBidHash?: string | null
+  settlementSignature?: string | null
+  settlementKeyId?: string | null
+  settlementSignedPayload?: string | null
+  settledAt?: Date | string | null
   createdAt?: Date | string
   bids?: Prisma.BidUncheckedCreateNestedManyWithoutAuctionInput
 }
@@ -1007,6 +1111,10 @@ export type AuctionScalarWhereInput = {
   userId?: Prisma.IntNullableFilter<"Auction"> | number | null
   winningBidAmount?: Prisma.BigIntNullableFilter<"Auction"> | bigint | number | null
   winningBidHash?: Prisma.StringNullableFilter<"Auction"> | string | null
+  settlementSignature?: Prisma.StringNullableFilter<"Auction"> | string | null
+  settlementKeyId?: Prisma.StringNullableFilter<"Auction"> | string | null
+  settlementSignedPayload?: Prisma.StringNullableFilter<"Auction"> | string | null
+  settledAt?: Prisma.DateTimeNullableFilter<"Auction"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Auction"> | Date | string
 }
 
@@ -1043,6 +1151,10 @@ export type AuctionCreateWithoutBidsInput = {
   revealEndTime: Date | string
   winningBidAmount?: bigint | number | null
   winningBidHash?: string | null
+  settlementSignature?: string | null
+  settlementKeyId?: string | null
+  settlementSignedPayload?: string | null
+  settledAt?: Date | string | null
   createdAt?: Date | string
   winner?: Prisma.UserCreateNestedOneWithoutWonAuctionsInput
   owner?: Prisma.UserCreateNestedOneWithoutOwnedAuctionsInput
@@ -1068,6 +1180,10 @@ export type AuctionUncheckedCreateWithoutBidsInput = {
   userId?: number | null
   winningBidAmount?: bigint | number | null
   winningBidHash?: string | null
+  settlementSignature?: string | null
+  settlementKeyId?: string | null
+  settlementSignedPayload?: string | null
+  settledAt?: Date | string | null
   createdAt?: Date | string
 }
 
@@ -1104,6 +1220,10 @@ export type AuctionUpdateWithoutBidsInput = {
   revealEndTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   winningBidAmount?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   winningBidHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  settlementSignature?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  settlementKeyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  settlementSignedPayload?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  settledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   winner?: Prisma.UserUpdateOneWithoutWonAuctionsNestedInput
   owner?: Prisma.UserUpdateOneWithoutOwnedAuctionsNestedInput
@@ -1129,6 +1249,10 @@ export type AuctionUncheckedUpdateWithoutBidsInput = {
   userId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   winningBidAmount?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   winningBidHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  settlementSignature?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  settlementKeyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  settlementSignedPayload?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  settledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -1151,6 +1275,10 @@ export type AuctionCreateManyWinnerInput = {
   userId?: number | null
   winningBidAmount?: bigint | number | null
   winningBidHash?: string | null
+  settlementSignature?: string | null
+  settlementKeyId?: string | null
+  settlementSignedPayload?: string | null
+  settledAt?: Date | string | null
   createdAt?: Date | string
 }
 
@@ -1173,6 +1301,10 @@ export type AuctionCreateManyOwnerInput = {
   winnerId?: number | null
   winningBidAmount?: bigint | number | null
   winningBidHash?: string | null
+  settlementSignature?: string | null
+  settlementKeyId?: string | null
+  settlementSignedPayload?: string | null
+  settledAt?: Date | string | null
   createdAt?: Date | string
 }
 
@@ -1193,6 +1325,10 @@ export type AuctionUpdateWithoutWinnerInput = {
   revealEndTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   winningBidAmount?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   winningBidHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  settlementSignature?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  settlementKeyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  settlementSignedPayload?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  settledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   bids?: Prisma.BidUpdateManyWithoutAuctionNestedInput
   owner?: Prisma.UserUpdateOneWithoutOwnedAuctionsNestedInput
@@ -1217,6 +1353,10 @@ export type AuctionUncheckedUpdateWithoutWinnerInput = {
   userId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   winningBidAmount?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   winningBidHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  settlementSignature?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  settlementKeyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  settlementSignedPayload?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  settledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   bids?: Prisma.BidUncheckedUpdateManyWithoutAuctionNestedInput
 }
@@ -1240,6 +1380,10 @@ export type AuctionUncheckedUpdateManyWithoutWinnerInput = {
   userId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   winningBidAmount?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   winningBidHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  settlementSignature?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  settlementKeyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  settlementSignedPayload?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  settledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -1260,6 +1404,10 @@ export type AuctionUpdateWithoutOwnerInput = {
   revealEndTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   winningBidAmount?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   winningBidHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  settlementSignature?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  settlementKeyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  settlementSignedPayload?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  settledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   bids?: Prisma.BidUpdateManyWithoutAuctionNestedInput
   winner?: Prisma.UserUpdateOneWithoutWonAuctionsNestedInput
@@ -1284,6 +1432,10 @@ export type AuctionUncheckedUpdateWithoutOwnerInput = {
   winnerId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   winningBidAmount?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   winningBidHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  settlementSignature?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  settlementKeyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  settlementSignedPayload?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  settledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   bids?: Prisma.BidUncheckedUpdateManyWithoutAuctionNestedInput
 }
@@ -1307,6 +1459,10 @@ export type AuctionUncheckedUpdateManyWithoutOwnerInput = {
   winnerId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   winningBidAmount?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   winningBidHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  settlementSignature?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  settlementKeyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  settlementSignedPayload?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  settledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -1361,6 +1517,10 @@ export type AuctionSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   userId?: boolean
   winningBidAmount?: boolean
   winningBidHash?: boolean
+  settlementSignature?: boolean
+  settlementKeyId?: boolean
+  settlementSignedPayload?: boolean
+  settledAt?: boolean
   createdAt?: boolean
   bids?: boolean | Prisma.Auction$bidsArgs<ExtArgs>
   winner?: boolean | Prisma.Auction$winnerArgs<ExtArgs>
@@ -1388,6 +1548,10 @@ export type AuctionSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   userId?: boolean
   winningBidAmount?: boolean
   winningBidHash?: boolean
+  settlementSignature?: boolean
+  settlementKeyId?: boolean
+  settlementSignedPayload?: boolean
+  settledAt?: boolean
   createdAt?: boolean
   winner?: boolean | Prisma.Auction$winnerArgs<ExtArgs>
   owner?: boolean | Prisma.Auction$ownerArgs<ExtArgs>
@@ -1413,6 +1577,10 @@ export type AuctionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   userId?: boolean
   winningBidAmount?: boolean
   winningBidHash?: boolean
+  settlementSignature?: boolean
+  settlementKeyId?: boolean
+  settlementSignedPayload?: boolean
+  settledAt?: boolean
   createdAt?: boolean
   winner?: boolean | Prisma.Auction$winnerArgs<ExtArgs>
   owner?: boolean | Prisma.Auction$ownerArgs<ExtArgs>
@@ -1438,10 +1606,14 @@ export type AuctionSelectScalar = {
   userId?: boolean
   winningBidAmount?: boolean
   winningBidHash?: boolean
+  settlementSignature?: boolean
+  settlementKeyId?: boolean
+  settlementSignedPayload?: boolean
+  settledAt?: boolean
   createdAt?: boolean
 }
 
-export type AuctionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "perfumeHouse" | "bottleYear" | "concentration" | "volumeMl" | "description" | "topNotes" | "heartNotes" | "baseNotes" | "imageUrl" | "startingPrice" | "currentStage" | "commitEndTime" | "revealEndTime" | "winnerId" | "userId" | "winningBidAmount" | "winningBidHash" | "createdAt", ExtArgs["result"]["auction"]>
+export type AuctionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "perfumeHouse" | "bottleYear" | "concentration" | "volumeMl" | "description" | "topNotes" | "heartNotes" | "baseNotes" | "imageUrl" | "startingPrice" | "currentStage" | "commitEndTime" | "revealEndTime" | "winnerId" | "userId" | "winningBidAmount" | "winningBidHash" | "settlementSignature" | "settlementKeyId" | "settlementSignedPayload" | "settledAt" | "createdAt", ExtArgs["result"]["auction"]>
 export type AuctionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   bids?: boolean | Prisma.Auction$bidsArgs<ExtArgs>
   winner?: boolean | Prisma.Auction$winnerArgs<ExtArgs>
@@ -1484,6 +1656,10 @@ export type $AuctionPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     userId: number | null
     winningBidAmount: bigint | null
     winningBidHash: string | null
+    settlementSignature: string | null
+    settlementKeyId: string | null
+    settlementSignedPayload: string | null
+    settledAt: Date | null
     createdAt: Date
   }, ExtArgs["result"]["auction"]>
   composites: {}
@@ -1930,6 +2106,10 @@ export interface AuctionFieldRefs {
   readonly userId: Prisma.FieldRef<"Auction", 'Int'>
   readonly winningBidAmount: Prisma.FieldRef<"Auction", 'BigInt'>
   readonly winningBidHash: Prisma.FieldRef<"Auction", 'String'>
+  readonly settlementSignature: Prisma.FieldRef<"Auction", 'String'>
+  readonly settlementKeyId: Prisma.FieldRef<"Auction", 'String'>
+  readonly settlementSignedPayload: Prisma.FieldRef<"Auction", 'String'>
+  readonly settledAt: Prisma.FieldRef<"Auction", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"Auction", 'DateTime'>
 }
     

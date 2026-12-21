@@ -1,5 +1,6 @@
 import { prisma } from "./prisma";
 import { recordAuditLog } from "./audit";
+import { signWithActiveKey } from "./key-manager";
 
 /**
  * Automatically synchronize auction stages based on timestamps:
@@ -60,6 +61,7 @@ export async function syncAuctionStages(): Promise<void> {
     });
 
     for (const auction of revealPassedAuctions) {
+      const settledAt = new Date();
       const result = await prisma.$transaction(async (tx) => {
         const highestBid = await tx.bid.findFirst({
           where: {
@@ -75,6 +77,12 @@ export async function syncAuctionStages(): Promise<void> {
             userId: true,
             revealedAmount: true,
             commitmentHash: true,
+            user: {
+              select: {
+                username: true,
+                name: true,
+              },
+            },
           },
         });
 
@@ -89,6 +97,7 @@ export async function syncAuctionStages(): Promise<void> {
             winnerId: highestBid?.userId ?? null,
             winningBidAmount: highestBid?.revealedAmount ?? null,
             winningBidHash: highestBid?.commitmentHash ?? null,
+            settledAt,
           },
         });
 
@@ -103,15 +112,56 @@ export async function syncAuctionStages(): Promise<void> {
         continue;
       }
 
-      if (result.highestBid) {
+      if (result.highestBid && result.highestBid.revealedAmount !== null) {
+        const winnerUsername =
+          result.highestBid.user.username ||
+          result.highestBid.user.name ||
+          `user-${result.highestBid.userId}`;
+
+        const settlementPayload = {
+          auctionId: auction.id,
+          title: auction.title,
+          winnerId: result.highestBid.userId,
+          winnerUsername,
+          winningBidAmount: Number(result.highestBid.revealedAmount),
+          winningBidHash: result.highestBid.commitmentHash,
+          settledAt: settledAt.toISOString(),
+        };
+
+        let settlementKeyId: string | null = null;
+        try {
+          const signed = await signWithActiveKey(
+            "AUCTION_SETTLEMENT",
+            settlementPayload
+          );
+          settlementKeyId = signed.keyId;
+
+          await prisma.auction.update({
+            where: { id: auction.id },
+            data: {
+              settlementSignature: signed.signature,
+              settlementKeyId: signed.keyId,
+              settlementSignedPayload: signed.canonicalPayload,
+              settledAt,
+            },
+          });
+        } catch (signErr) {
+          console.error(
+            `Failed to sign auction settlement for auction #${auction.id}:`,
+            signErr
+          );
+        }
+
         await recordAuditLog({
           action: "AUCTION_FINALIZE",
           severity: "INFO",
           details: {
             auctionId: auction.id,
             winnerId: result.highestBid.userId,
-            winningAmount: result.highestBid.revealedAmount?.toString(),
+            winnerUsername,
+            winningAmount: result.highestBid.revealedAmount.toString(),
             winningHash: result.highestBid.commitmentHash,
+            settlementKeyId,
             trigger: "AUTO_TIMER_EXPIRY",
           },
         });

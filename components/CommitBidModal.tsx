@@ -144,7 +144,7 @@ const handleRegenerateNonce = () => {
         return;
       }
 
-      // Persist proof to local storage
+      // Persist proof (including Ed25519 signed receipt) to local storage
       const proof: BidProof = {
         auctionId: auction.id,
         auctionTitle: auction.title,
@@ -152,6 +152,7 @@ const handleRegenerateNonce = () => {
         nonce,
         commitmentHash: computedHash,
         timestamp: new Date().toISOString(),
+        signedReceipt: data.signedReceipt ?? null,
       };
 
       saveBidProofToStorage(proof);
@@ -328,6 +329,33 @@ const handleRegenerateNonce = () => {
                   {submittedProof.nonce}
                 </span>
               </div>
+              {submittedProof.signedReceipt && (
+                <div className="pt-2 mt-2 border-t border-zinc-800 space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-emerald-400 font-sans font-bold text-[11px] flex items-center gap-1">
+                      <ShieldCheck className="w-3.5 h-3.5" />
+                      Resi Komitmen Bertanda Tangan ({submittedProof.signedReceipt.algorithm})
+                    </span>
+                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">
+                      SIGNED
+                    </span>
+                  </div>
+                  <div className="flex justify-between text-[10px]">
+                    <span className="text-zinc-400">Key ID:</span>
+                    <span className="text-indigo-300">{submittedProof.signedReceipt.keyId}</span>
+                  </div>
+                  <div className="flex flex-col gap-0.5 text-[10px]">
+                    <span className="text-zinc-400">Potongan Signature Ed25519:</span>
+                    <span
+                      className="text-zinc-200 break-all"
+                      title={submittedProof.signedReceipt.signature}
+                    >
+                      {submittedProof.signedReceipt.signature.slice(0, 28)}...
+                      {submittedProof.signedReceipt.signature.slice(-16)}
+                    </span>
+                  </div>
+                </div>
+              )}
             </div>
 
             <div className="flex flex-col sm:flex-row gap-2 pt-2">

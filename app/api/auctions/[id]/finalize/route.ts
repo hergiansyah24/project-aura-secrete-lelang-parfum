@@ -2,15 +2,21 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 import { recordAuditLog } from "@/lib/audit";
+import { signWithActiveKey } from "@/lib/key-manager";
+import { getClientIp } from "@/lib/rate-limiter";
 
 export async function POST(
-  _req: NextRequest,
+  req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const currentUser = await getCurrentUser();
+    const isAdmin =
+      currentUser &&
+      (currentUser.role === "admin" ||
+        (currentUser.role as string) === "ADMIN");
 
-    if (!currentUser || currentUser.role !== "admin") {
+    if (!isAdmin) {
       return NextResponse.json(
         {
           error: "Akses ditolak. Hanya Admin yang dapat memfinalisasi lelang.",
@@ -48,49 +54,79 @@ export async function POST(
     }
 
     // Find the highest valid revealed bid.
-    const result = await prisma.$transaction(async (tx) => {
-      const highestBid = await tx.bid.findFirst({
-        where: {
-          auctionId,
-          status: "REVEALED",
-          revealedAmount: {
-            not: null,
+    const highestBid = await prisma.bid.findFirst({
+      where: {
+        auctionId,
+        status: "REVEALED",
+        revealedAmount: {
+          not: null,
+        },
+      },
+      orderBy: [
+        {
+          revealedAmount: "desc",
+        },
+        {
+          id: "asc",
+        },
+      ],
+      include: {
+        user: {
+          select: {
+            username: true,
+            name: true,
           },
         },
-        orderBy: [
-          {
-            revealedAmount: "desc",
-          },
-          {
-            id: "asc",
-          },
-        ],
-        include: {
-          user: {
-            select: {
-              username: true,
-            },
-          },
-        },
-      });
+      },
+    });
 
-      await tx.auction.update({
+    const settledAt = new Date();
+    const ip = getClientIp(req.headers);
+
+    if (highestBid && highestBid.revealedAmount !== null) {
+      const winningAmount = Number(highestBid.revealedAmount);
+      const winnerUsername =
+        highestBid.user.username ||
+        highestBid.user.name ||
+        `user-${highestBid.userId}`;
+
+      const settlementPayload = {
+        auctionId: auction.id,
+        title: auction.title,
+        winnerId: highestBid.userId,
+        winnerUsername,
+        winningBidAmount: winningAmount,
+        winningBidHash: highestBid.commitmentHash,
+        settledAt: settledAt.toISOString(),
+      };
+
+      const signed = await signWithActiveKey(
+        "AUCTION_SETTLEMENT",
+        settlementPayload,
+        {
+          actor: {
+            userId: currentUser.id,
+            userEmail: currentUser.email,
+            ipAddress: ip,
+          },
+        }
+      );
+
+      await prisma.auction.update({
         where: {
           id: auctionId,
         },
         data: {
           currentStage: "COMPLETED",
-          winnerId: highestBid?.userId ?? null,
-          winningBidAmount: highestBid?.revealedAmount ?? null,
-          winningBidHash: highestBid?.commitmentHash ?? null,
+          winnerId: highestBid.userId,
+          winningBidAmount: highestBid.revealedAmount,
+          winningBidHash: highestBid.commitmentHash,
+          settlementSignature: signed.signature,
+          settlementKeyId: signed.keyId,
+          settlementSignedPayload: signed.canonicalPayload,
+          settledAt,
         },
       });
-
-      return highestBid;
-    });
-
-    if (result) {
-      const winningAmount = Number(result.revealedAmount);
 
       await recordAuditLog({
         userId: currentUser.id,
@@ -99,24 +135,49 @@ export async function POST(
         severity: "INFO",
         details: {
           auctionId,
-          winnerId: result.userId,
-          winnerUsername: result.user.username,
+          winnerId: highestBid.userId,
+          winnerUsername,
           winningAmount,
-          winningHash: result.commitmentHash,
+          winningHash: highestBid.commitmentHash,
+          settlementKeyId: signed.keyId,
+          signatureAlgorithm: signed.algorithm,
           manualFinalizeByAdmin: true,
         },
+        ipAddress: ip,
       });
 
       return NextResponse.json({
         success: true,
-        message: `Lelang resmi diselesaikan! Pemenang: ${result.user.username} dengan tawaran valid Rp ${winningAmount.toLocaleString("id-ID")}`,
+        message: `Lelang resmi diselesaikan & ditandatangani Ed25519! Pemenang: ${winnerUsername} dengan tawaran valid Rp ${winningAmount.toLocaleString("id-ID")}`,
         winner: {
-          username: result.user.username,
+          username: winnerUsername,
           amount: winningAmount,
-          hash: result.commitmentHash,
+          hash: highestBid.commitmentHash,
+        },
+        settlement: {
+          keyId: signed.keyId,
+          algorithm: signed.algorithm,
+          signature: signed.signature,
+          settledAt: settledAt.toISOString(),
         },
       });
     }
+
+    await prisma.auction.update({
+      where: {
+        id: auctionId,
+      },
+      data: {
+        currentStage: "COMPLETED",
+        winnerId: null,
+        winningBidAmount: null,
+        winningBidHash: null,
+        settlementSignature: null,
+        settlementKeyId: null,
+        settlementSignedPayload: null,
+        settledAt,
+      },
+    });
 
     await recordAuditLog({
       userId: currentUser.id,
@@ -128,6 +189,7 @@ export async function POST(
         message:
           "Lelang ditutup tanpa pemenang (tidak ada bid yang di-reveal secara valid).",
       },
+      ipAddress: ip,
     });
 
     return NextResponse.json({
