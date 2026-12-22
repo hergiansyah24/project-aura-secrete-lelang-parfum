@@ -66,35 +66,43 @@ Untuk melengkapi skema *sealed-bid* SHA-256 (v0.1) dan AEAD AES-256-GCM (v0.2), 
 #### Diagram Alur Data & Trust Boundary
 
 ```mermaid
-sequenceDiagram
-    participant Bidder as "Browser Bidder (Client Untrusted Zone)"
-    participant API as "Next.js App Server (Trusted Zone)"
-    participant KM as "Key Manager & Ed25519 Engine"
-    participant DB as "PostgreSQL (Data Persistence Zone)"
-    participant Verifier as "Publik / Auditor (/verify-certificate)"
-
-    Note over Bidder,API: Trust Boundary 1: HTTPS + Auth Cookie + Validasi Zod
-    Bidder->>Bidder: Generate 256-bit Nonce & Hitung SHA-256 Commitment
-    Bidder->>API: POST /api/bids/commit (auctionId, commitmentHash)
-    API->>KM: signWithActiveKey("BID_COMMIT_RECEIPT", payload)
-    KM->>DB: Ambil CryptoKey ACTIVE (privateKeyEnvelope)
-    KM->>KM: Unwrap AES-256-GCM (AAD: keyId|purpose) & Sign Ed25519
-    API->>DB: Simpan Bid (commitmentHash, commitSignature, commitKeyId)
-    API-->>Bidder: JSON signedReceipt (keyId, signature, canonicalPayload)
-
-    Note over API,DB: Fase Finalisasi Pemenang (Manual Admin / Auto Sync)
-    API->>KM: signWithActiveKey("AUCTION_SETTLEMENT", settlementPayload)
-    KM-->>API: settlementSignature + settlementKeyId + canonicalPayload
-    API->>DB: Update Auction (COMPLETED, winner, settlementSignature, settledAt)
-
-    Note over Verifier,API: Trust Boundary 2: Verifikasi Publik Fail-Closed
-    Verifier->>API: GET /api/auctions/:id/certificate
-    API->>DB: Baca Auction + Winner + Public Key (tanpa privateKeyEnvelope)
-    API-->>Verifier: File JSON Sertifikat Pemenang
-    Verifier->>API: POST /api/crypto/verify (domain, keyId, signature, payload)
-    API->>KM: verifyWithKeyRegistry()
-    KM->>DB: Cek status kunci (ACTIVE/ROTATED ok; REVOKED -> KEY_REVOKED)
-    API-->>Verifier: Verdict VALID atau DITOLAK (fail-closed)
+flowchart TD
+    subgraph TB1["TB-1 - Client / Untrusted Zone"]
+        Bidder["Browser Bidder<br/>Web Crypto SHA-256 + Nonce Lokal"]
+        Verifier["Publik / Auditor<br/>Halaman /verify-certificate"]
+        Admin["Browser Admin<br/>Tab Manajemen Kunci /admin"]
+    end
+    subgraph TB2["TB-2 - Server Aplikasi (Trusted Zone)"]
+        CommitAPI["POST /api/bids/commit<br/>Sesi, Rate Limit, Hex 64"]
+        FinalizeAPI["Finalize & Auction Sync<br/>Penetapan Pemenang Lelang"]
+        VerifyAPI["GET certificate & POST /api/crypto/verify<br/>Validasi Zod + Fail-Closed"]
+        AdminKeyAPI["Admin Keys API<br/>Rotate & Revoke + Zod"]
+        KeyMgr["Key Manager & Ed25519 Engine<br/>Unwrap AES-256-GCM + Sign/Verify"]
+    end
+    subgraph TB4["TB-4 - Secret Environment"]
+        EnvKey[("ENCRYPTION_SECRET<br/>Master KEK di luar Git")]
+    end
+    subgraph TB3["TB-3 - PostgreSQL (Data Persistence Zone)"]
+        BidsDB[("Tabel bids<br/>commitmentHash, commitSignature, commitKeyId")]
+        AuctionsDB[("Tabel auctions<br/>winner, settlementSignature, settlementKeyId")]
+        KeysDB[("Tabel crypto_keys<br/>publicKeyPem, privateKeyEnvelope AEAD, status")]
+        AuditDB[("Tabel audit_logs<br/>CRYPTO_KEY_*, AUCTION_CERTIFICATE_VERIFIED")]
+    end
+    Bidder -->|"1. auctionId, commitmentHash"| CommitAPI
+    CommitAPI -->|"Sign BID_COMMIT_RECEIPT"| KeyMgr
+    CommitAPI -->|"Simpan Bid + Signature"| BidsDB
+    CommitAPI -.->|"Resi JSON signedReceipt"| Bidder
+    FinalizeAPI -->|"Sign AUCTION_SETTLEMENT"| KeyMgr
+    FinalizeAPI -->|"Simpan Winner + Signature"| AuctionsDB
+    Verifier -->|"2. Unduh & Verifikasi Sertifikat"| VerifyAPI
+    VerifyAPI -->|"Baca Winner + Public Key"| AuctionsDB
+    VerifyAPI -->|"verifyWithKeyRegistry"| KeyMgr
+    VerifyAPI -.->|"Verdict VALID atau DITOLAK"| Verifier
+    Admin -->|"3. Rotate atau Revoke Key"| AdminKeyAPI
+    AdminKeyAPI -->|"Transaksi Status Kunci"| KeyMgr
+    AdminKeyAPI -->|"Catat Event Audit"| AuditDB
+    EnvKey -.->|"Wrap / Unwrap AAD"| KeyMgr
+    KeyMgr <-->|"Baca/Tulis Envelope & Status"| KeysDB
 ```
 
 #### Tabel Alur Data & Batas Kepercayaan (*Trust Boundary*)
