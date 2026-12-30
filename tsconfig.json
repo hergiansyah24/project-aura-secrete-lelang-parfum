@@ -32,8 +32,9 @@
     "**/*.mts"
   ],
   "exclude": [
-  "node_modules",
-  "tests"
-]
+    "node_modules",
+    "tests",
+    "prisma/seed-uji.ts"
+  ]
 
 }
