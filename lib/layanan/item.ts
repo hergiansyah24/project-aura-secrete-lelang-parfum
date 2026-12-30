@@ -13,20 +13,73 @@ function whereCakupan(p: Pengguna): Prisma.AuctionWhereInput {
   return {};
 }
 
+const ITEM_SELECT = {
+  id: true,
+  title: true,
+  perfumeHouse: true,
+  startingPrice: true,
+  currentStage: true,
+  description: true,
+  userId: true,
+  createdAt: true,
+} as const;
+
 export async function daftarItemMilik(p: Pengguna) {
   return prisma.auction.findMany({
     where: whereCakupan(p),
     orderBy: { id: "desc" },
-    select: {
-      id: true,
-      title: true,
-      perfumeHouse: true,
-      startingPrice: true,
-      currentStage: true,
-      userId: true,
-      createdAt: true,
-    },
+    select: ITEM_SELECT,
   });
+}
+
+export async function ambilItemMilik(p: Pengguna, id: number) {
+  return prisma.auction.findFirst({
+    where: {
+      id,
+      ...whereCakupan(p),
+    },
+    select: ITEM_SELECT,
+  });
+}
+
+export interface UbahItemInput {
+  title?: string;
+  perfumeHouse?: string;
+  startingPrice?: number;
+  description?: string;
+}
+
+export async function ubahItemMilik(
+  p: Pengguna,
+  id: number,
+  data: UbahItemInput
+) {
+  const payload: Prisma.AuctionUpdateManyMutationInput = {
+    ...(data.title !== undefined ? { title: data.title } : {}),
+    ...(data.perfumeHouse !== undefined
+      ? { perfumeHouse: data.perfumeHouse }
+      : {}),
+    ...(data.startingPrice !== undefined
+      ? { startingPrice: BigInt(data.startingPrice) }
+      : {}),
+    ...(data.description !== undefined
+      ? { description: data.description }
+      : {}),
+  };
+
+  const hasil = await prisma.auction.updateMany({
+    where: {
+      id,
+      ...whereCakupan(p),
+    },
+    data: payload,
+  });
+
+  if (hasil.count === 0) {
+    return null;
+  }
+
+  return ambilItemMilik(p, id);
 }
 
 export async function hapusItemMilik(p: Pengguna, id: number): Promise<boolean> {

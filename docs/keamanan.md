@@ -71,6 +71,19 @@ Seluruh pengujian dijalankan pada basis data pengujian terisolasi menggunakan da
 | **SEC-08 (Injeksi Peran)** | `POST /api/auth/sign-up/email` menyisipkan `"role": "ADMIN"` pada payload JSON | Field `role` diabaikan; akun tersimpan dengan peran default `"PENGGUNA"` | Akun terdaftar sebagai `"PENGGUNA"` | **Lulus** |
 | **SEC-09 (Integritas Layanan Eksternal)** | Pengujian `ambilCuaca` saat layanan Open-Meteo mengembalikan `503`, *timeout*, atau JSON invalid | Sistem menangani error secara anggun (*graceful fallback*) dan mengembalikan status `503` terstruktur | Seluruh 6 tes unit & API cuaca lulus (`tests/eksternal/cuaca.test.ts`, `tests/api/cuaca.test.ts`) | **Lulus** |
 
+### 5.1 Bukti Pengujian Otomatis Berlapis & Audit Dependensi (Modul 12)
+
+Pada Modul 12, jaminan keamanan diperluas menjadi tiga lapisan pengujian otomatis (Unit, Integrasi DAL pada basis data uji terpisah `riggisa_uji`, dan E2E Playwright dengan browser Chromium nyata) serta pemantauan rantai pasok otomatis:
+
+| Lapisan Pengujian | Berkas Uji & Perintah | Ringkasan Cakupan Keamanan & Hasil | Status |
+|---|---|---|---|
+| **Unit Test (`vitest --project unit`)** | [schema/auction.test.ts](../schema/auction.test.ts), [lib/otorisasi.test.ts](../lib/otorisasi.test.ts), [app/dasbor/actions.test.ts](../app/dasbor/actions.test.ts), + unit Modul 10/11 & Tugas 3 (`npm run test:cakupan`) | **70/70 tes lulus** (cakupan `v8`: **74,75% lines**, **63,55% branches**). Membuktikan `z.strictObject` menolak field injeksi `userId`/`pemilikId`, matriks RBAC `PENGGUNA`/`ADMIN` *fail-closed*, serta `buatItem` mengabaikan spoofing `userId` dari `formData` (terbukti lewat **Uji Merah 1**). | **Lulus** |
+| **Integration Test DAL (`vitest --project integrasi`)** | [tests/integrasi/dal-item.test.ts](../tests/integrasi/dal-item.test.ts) (`npm run test:integrasi`) | **4/4 tes lulus** pada PostgreSQL `riggisa_uji` (dilindungi penjaga `_uji`). Membuktikan `daftarItemMilik`, `ambilItemMilik`, `ubahItemMilik`, dan `hapusItemMilik` mengisolasi kepemilikan `userId` (terbukti lewat **Uji Merah 2**). | **Lulus** |
+| **Playwright E2E (`CI=1 npx playwright test`)** | [e2e/auth.setup.ts](../e2e/auth.setup.ts), [e2e/item.spec.ts](../e2e/item.spec.ts), [e2e/akses.spec.ts](../e2e/akses.spec.ts) | **7/7 tes lulus** (1 setup + 6 chromium): tanpa login `/dasbor` $\rightarrow$ redirect `/masuk`, tanpa login `POST /api/v1/auctions` $\rightarrow$ **`401`** (tanpa baris baru), `pengguna1` `GET /api/v1/pengguna` $\rightarrow$ **`403`** (tanpa bocor email `@uji.local`), `pengguna1` `PATCH /api/v1/auctions/9002` $\rightarrow$ **`404`** (tanpa bocor judul lelang `pengguna2`), dan `admin` `GET /api/v1/pengguna` $\rightarrow$ **`200`** (kontrol positif). | **Lulus** |
+| **Audit Dependensi & Dependabot** | [docs/bukti_modul_12/audit-modul-12.txt](./bukti_modul_12/audit-modul-12.txt) & [.github/dependabot.yml](../.github/dependabot.yml) | `npm audit --omit=dev --audit-level=high` mengembalikan **`exit code 0`** (**0 high/critical**, 2 moderate pada `next` dan `semver` yang dipantau rutin mingguan oleh Dependabot). | **Lulus** |
+
+Dokumen teknis lengkap pengujian otomatis tersedia pada [docs/praktikum/modul-12.md](./praktikum/modul-12.md).
+
 ---
 
 ## 6. Keterbatasan Implementasi & Risiko Residual

@@ -3,6 +3,8 @@ import { revalidateTag } from "next/cache";
 import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { syncAuctionStages } from "@/lib/auction-sync";
+import { ambilSesi } from "@/lib/dal";
+import { boleh } from "@/lib/otorisasi";
 import {
   DEFAULT_AUCTION_IMAGE_URL,
   serializeAuction,
@@ -102,6 +104,15 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
+    const pengguna = await ambilSesi();
+    if (!pengguna) {
+      return problem(401, "Autentikasi diperlukan.");
+    }
+
+    if (!boleh(pengguna, "item:buat")) {
+      return problem(403, "Anda tidak memiliki izin untuk membuat lelang.");
+    }
+
     const bodyResult = await parseJsonBody(req);
     if (!bodyResult.ok) {
       return bodyResult.response;
@@ -156,6 +167,7 @@ export async function POST(req: NextRequest) {
         currentStage: "COMMIT",
         commitEndTime,
         revealEndTime,
+        userId: Number(pengguna.id),
       },
       include: {
         winner: {

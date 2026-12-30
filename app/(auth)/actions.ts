@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { auth } from "@/lib/auth";
 
-export const SkemaDaftar = z.object({
+const SkemaDaftar = z.object({
   name: z.string().trim().min(1, "Nama wajib diisi."),
   email: z.string().trim().email("Email tidak valid."),
   password: z
@@ -15,7 +15,7 @@ export const SkemaDaftar = z.object({
     .max(128, "Kata sandi maksimal 128 karakter."),
 });
 
-export const SkemaMasuk = SkemaDaftar.pick({ email: true, password: true });
+const SkemaMasuk = SkemaDaftar.pick({ email: true, password: true });
 
 type State = {
   error?: string;

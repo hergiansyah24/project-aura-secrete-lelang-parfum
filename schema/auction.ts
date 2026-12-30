@@ -26,7 +26,7 @@ const durationHours = (label: string) =>
       .default(2)
   );
 
-export const createAuctionSchema = z.object({
+export const createAuctionSchema = z.strictObject({
   title: text("Judul")
     .trim()
     .min(3, "Judul minimal 3 karakter.")
@@ -124,7 +124,7 @@ export const auctionIdSchema = z.coerce
 
 /** Skema PATCH parsial untuk Auction (minimal satu field wajib dikirim). */
 export const patchAuctionSchema = z
-  .object({
+  .strictObject({
     title: text("Judul")
       .trim()
       .min(3, "Judul minimal 3 karakter.")
