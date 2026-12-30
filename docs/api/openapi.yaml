@@ -3,29 +3,36 @@ info:
   title: Riggisa Parfume Secrète API
   version: 1.0.0
   description: >-
-    RESTful API v1 untuk aplikasi lelang parfum sealed-bid Riggisa Parfume
-    Secrète. Menyediakan operasi CRUD untuk resource Auction, pembacaan relasi
-    penawaran (Bid), layanan cuaca eksternal, dan daftar pengguna dengan
-    validasi Zod serta format galat Problem Details RFC 9457.
+    Spesifikasi OpenAPI 3.1.0 untuk rilis v1.0 Riggisa Parfume Secrète
+    (lelang-parfume). Mencakup RESTful API v1 (/api/v1/*) berstandar RFC 9457
+    Problem Details serta endpoint integrasi Kriptografi Kunci Publik Ed25519,
+    Sealed-Bid Commit-Reveal, Sertifikat Digital Pemenang, dan Manajemen Siklus
+    Hidup Kunci (/api/*).
   license:
     name: MIT
     identifier: MIT
 servers:
-  - url: /api/v1
-    description: Endpoint API v1 (Next.js App Router)
+  - url: /
+    description: Root origin aplikasi (Next.js 16 App Router — lokal maupun Vercel HTTPS)
 security: []
 tags:
-  - name: Auctions
-    description: Operasi koleksi dan detail entitas lelang parfum (Auction).
-  - name: Bids
-    description: Pembacaan data penawaran (Bid) yang berelasi dengan Auction.
-  - name: Cuaca
+  - name: Auctions v1
+    description: Operasi koleksi dan detail entitas Auction pada RESTful API v1.
+  - name: Bids v1
+    description: Pembacaan data penawaran (Bid) yang berelasi dengan Auction pada API v1.
+  - name: Cuaca v1
     description: Proxy layanan cuaca eksternal (Open-Meteo).
-  - name: Pengguna
-    description: Manajemen dan daftar pengguna (khusus peran ADMIN).
+  - name: Pengguna v1
+    description: Daftar pengguna terdaftar (khusus peran ADMIN).
+  - name: Sealed-Bid & Finalization
+    description: Alur commit SHA-256 + resi Ed25519, reveal anti-fraud, dan finalisasi pemenang.
+  - name: Cryptography & Certificates
+    description: Transparansi kunci publik Ed25519, verifikasi tanda tangan fail-closed, dan Sertifikat Pemenang.
+  - name: Admin Key Management
+    description: Manajemen siklus hidup kunci Ed25519 (ACTIVE / ROTATED / REVOKED) khusus kurator admin.
 
 paths:
-  /auctions:
+  /api/v1/auctions:
     get:
       operationId: listAuctions
       summary: Daftar lelang parfum dengan paginasi dan filter
@@ -34,7 +41,7 @@ paths:
         (findMany dan count) dengan dukungan paginasi (batas maksimal 50),
         filter tahap lelang, pencarian teks, filter rumah parfum, dan pengurutan.
       tags:
-        - Auctions
+        - Auctions v1
       parameters:
         - name: page
           in: query
@@ -71,7 +78,7 @@ paths:
           required: false
           schema:
             type: string
-            maxLength: 100
+            maxLength: 50
         - name: perfumeHouse
           in: query
           description: Filter nama rumah parfum (pencarian parsial case-insensitive).
@@ -105,13 +112,15 @@ paths:
 
     post:
       operationId: createAuction
-      summary: Buat lelang parfum baru
+      summary: Buat lelang parfum baru (memerlukan sesi aktif)
       description: >-
-        Memvalidasi payload JSON menggunakan Zod dan membuat entitas Auction
-        baru di PostgreSQL. Mengembalikan status 201 Created beserta header
-        Location.
+        Memverifikasi sesi Better Auth dan izin item:buat, memvalidasi payload
+        JSON secara ketat (z.strictObject — menolak field ekstra seperti userId
+        atau pemilikId), lalu menyimpan entitas Auction dengan userId dari sesi.
       tags:
-        - Auctions
+        - Auctions v1
+      security:
+        - BetterAuthCookie: []
       requestBody:
         required: true
         description: Data lelang parfum baru.
@@ -134,12 +143,16 @@ paths:
                 $ref: "#/components/schemas/AuctionItemResponse"
         "400":
           $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "422":
           $ref: "#/components/responses/UnprocessableContent"
         "500":
           $ref: "#/components/responses/InternalServerError"
 
-  /auctions/{id}:
+  /api/v1/auctions/{id}:
     parameters:
       - $ref: "#/components/parameters/AuctionId"
     get:
@@ -147,7 +160,7 @@ paths:
       summary: Ambil detail satu lelang parfum
       description: Mengembalikan rincian satu entitas Auction berdasarkan ID integer positif.
       tags:
-        - Auctions
+        - Auctions v1
       responses:
         "200":
           description: Detail lelang ditemukan.
@@ -164,13 +177,16 @@ paths:
 
     patch:
       operationId: updateAuction
-      summary: Perbarui sebagian atribut lelang parfum
+      summary: Perbarui sebagian atribut lelang parfum (bercakupan kepemilikan)
       description: >-
-        Memperbarui satu atau lebih atribut lelang secara parsial. Payload
-        kosong ({}) ditolak dengan 422 Unprocessable Content. Metode PUT tidak
-        disediakan.
+        Memperbarui satu atau lebih atribut lelang secara parsial dalam cakupan
+        kepemilikan pengguna (userId dari sesi, atau global bagi ADMIN). Payload
+        kosong ({}) atau field tidak dikenal (z.strictObject) ditolak 422.
+        Akses lintas pemilik mengembalikan 404 Not Found dan mencatat log akses_ditolak.
       tags:
-        - Auctions
+        - Auctions v1
+      security:
+        - BetterAuthCookie: []
       requestBody:
         required: true
         description: Atribut lelang yang ingin diperbarui (minimal 1 field).
@@ -187,6 +203,8 @@ paths:
                 $ref: "#/components/schemas/AuctionItemResponse"
         "400":
           $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
         "404":
           $ref: "#/components/responses/NotFound"
         "422":
@@ -196,14 +214,16 @@ paths:
 
     delete:
       operationId: deleteAuction
-      summary: Hapus lelang parfum
+      summary: Hapus lelang parfum (bercakupan kepemilikan)
       description: >-
         Menghapus entitas lelang berdasarkan ID dan cakupan kepemilikan pengguna.
         Mengembalikan 401 jika tidak terautentikasi, 404 jika objek tidak
         ditemukan atau milik pengguna lain, 409 Conflict jika masih memiliki
         relasi penawaran (Bid), atau 204 No Content bila berhasil.
       tags:
-        - Auctions
+        - Auctions v1
+      security:
+        - BetterAuthCookie: []
       responses:
         "204":
           description: Lelang berhasil dihapus (respons tanpa body).
@@ -218,7 +238,7 @@ paths:
         "500":
           $ref: "#/components/responses/InternalServerError"
 
-  /auctions/{id}/bids:
+  /api/v1/auctions/{id}/bids:
     parameters:
       - $ref: "#/components/parameters/AuctionId"
     get:
@@ -229,7 +249,7 @@ paths:
         Nominal terungkap (revealedAmount) dan nonce hanya ditampilkan sesuai
         tahap sealed-bid.
       tags:
-        - Bids
+        - Bids v1
       responses:
         "200":
           description: Daftar penawaran milik lelang berhasil diambil.
@@ -244,15 +264,15 @@ paths:
         "500":
           $ref: "#/components/responses/InternalServerError"
 
-  /cuaca:
+  /api/v1/cuaca:
     get:
       operationId: ambilCuaca
       summary: Ambil informasi cuaca terkini
       description: >-
         Mengambil suhu terkini dan waktu pengukuran dari layanan eksternal
-        Open-Meteo melalui proxy server-side.
+        Open-Meteo melalui proxy server-side (timeout 3 detik).
       tags:
-        - Cuaca
+        - Cuaca v1
       responses:
         "200":
           description: Data cuaca berhasil diambil.
@@ -269,7 +289,7 @@ paths:
         "503":
           $ref: "#/components/responses/ServiceUnavailable"
 
-  /pengguna:
+  /api/v1/pengguna:
     get:
       operationId: listPengguna
       summary: Daftar pengguna terdaftar (Khusus ADMIN)
@@ -277,7 +297,9 @@ paths:
         Mengambil daftar pengguna terdaftar dalam format DTO minimal (id, name,
         email, role). Memerlukan sesi aktif dengan peran ADMIN.
       tags:
-        - Pengguna
+        - Pengguna v1
+      security:
+        - BetterAuthCookie: []
       responses:
         "200":
           description: Daftar pengguna berhasil diambil.
@@ -296,8 +318,356 @@ paths:
           $ref: "#/components/responses/Unauthorized"
         "403":
           $ref: "#/components/responses/Forbidden"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
+  /api/bids/commit:
+    post:
+      operationId: commitSealedBid
+      summary: Ajukan komitmen penawaran SHA-256 dan terima resi bertanda tangan Ed25519
+      description: >-
+        Menerima hash komitmen SHA-256 (64 hex) pada fase COMMIT tanpa pernah
+        menerima nominal bid maupun nonce. Server menandatangani payload kanonik
+        pada domain BID_COMMIT_RECEIPT memakai kunci Ed25519 ACTIVE dan
+        mengembalikan signedReceipt. Dilindungi rate limit 10 permintaan/menit/IP.
+      tags:
+        - Sealed-Bid & Finalization
+      security:
+        - LegacySessionCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BidCommitInput"
+      responses:
+        "200":
+          description: Komitmen tercatat dan ditandatangani Ed25519.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BidCommitResponse"
+        "400":
+          $ref: "#/components/responses/JsonError"
+        "401":
+          $ref: "#/components/responses/JsonError"
+        "403":
+          $ref: "#/components/responses/JsonError"
+        "404":
+          $ref: "#/components/responses/JsonError"
+        "429":
+          description: Batas laju permintaan terlampaui (rate limit).
+          headers:
+            Retry-After:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SimpleError"
+        "500":
+          $ref: "#/components/responses/JsonError"
+
+  /api/bids/reveal:
+    post:
+      operationId: revealSealedBid
+      summary: Buka segel penawaran (fase REVEAL) dengan verifikasi SHA-256 constant-time
+      description: >-
+        Menghitung ulang SHA-256(auctionId:bidAmount:nonce) secara constant-time
+        dan membandingkannya dengan commitmentHash tersimpan. Bila tidak cocok,
+        bid ditandai TAMPERED_REJECTED, akun di-flag (isFlagged=true), dan
+        tercatat sebagai BID_REVEAL_FRAUD di AuditLog.
+      tags:
+        - Sealed-Bid & Finalization
+      security:
+        - LegacySessionCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BidRevealInput"
+      responses:
+        "200":
+          description: Penawaran berhasil dibuka dan diverifikasi cocok.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BidRevealResponse"
+        "400":
+          description: Input tidak valid, fase bukan REVEAL, atau terdeteksi manipulasi hash (fraudDetected).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SimpleError"
+        "401":
+          $ref: "#/components/responses/JsonError"
+        "403":
+          $ref: "#/components/responses/JsonError"
+        "404":
+          $ref: "#/components/responses/JsonError"
+        "409":
+          $ref: "#/components/responses/JsonError"
+        "429":
+          $ref: "#/components/responses/JsonError"
+        "500":
+          $ref: "#/components/responses/JsonError"
+
+  /api/auctions/{id}/finalize:
+    parameters:
+      - $ref: "#/components/parameters/AuctionId"
+    post:
+      operationId: finalizeAuction
+      summary: Finalisasi pemenang lelang dan tandatangani settlement Ed25519 (Khusus Admin)
+      description: >-
+        Menentukan penawaran REVEALED tertinggi sebagai pemenang, menandatangani
+        payload kanonik penetapan pemenang pada domain AUCTION_SETTLEMENT memakai
+        kunci Ed25519 ACTIVE, lalu menyimpannya ke tabel auctions.
+      tags:
+        - Sealed-Bid & Finalization
+      security:
+        - LegacySessionCookie: []
+      responses:
+        "200":
+          description: Lelang berhasil diselesaikan dan ditandatangani.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FinalizeAuctionResponse"
+        "400":
+          $ref: "#/components/responses/JsonError"
+        "403":
+          $ref: "#/components/responses/JsonError"
+        "404":
+          $ref: "#/components/responses/JsonError"
+        "500":
+          $ref: "#/components/responses/JsonError"
+
+  /api/auctions/{id}/certificate:
+    parameters:
+      - $ref: "#/components/parameters/AuctionId"
+    get:
+      operationId: getAuctionWinnerCertificate
+      summary: Unduh Sertifikat Digital Keaslian Pemenang (.json)
+      description: >-
+        Menerbitkan dokumen JSON Sertifikat Digital Pemenang untuk lelang
+        berstatus COMPLETED yang sudah memiliki tanda tangan settlement Ed25519.
+        Memuat metadata lelang, pemenang, hash komitmen, payload kanonik,
+        signature, keyId, dan publicKeyPem (tidak pernah menyertakan privateKeyEnvelope).
+      tags:
+        - Cryptography & Certificates
+      responses:
+        "200":
+          description: Sertifikat digital pemenang berhasil diterbitkan.
+          headers:
+            Content-Disposition:
+              schema:
+                type: string
+                example: attachment; filename="riggisa-certificate-auction-4.json"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WinnerCertificate"
+        "400":
+          $ref: "#/components/responses/JsonError"
+        "404":
+          $ref: "#/components/responses/JsonError"
+        "409":
+          description: Lelang historis belum memiliki tanda tangan Ed25519.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SimpleError"
+        "500":
+          $ref: "#/components/responses/JsonError"
+
+  /api/crypto/public-keys:
+    get:
+      operationId: listPublicKeys
+      summary: Daftar publik kunci penandatanganan Ed25519 dan statusnya
+      description: >-
+        Mengembalikan seluruh kunci publik yang terdaftar di registry beserta
+        statusnya (ACTIVE, ROTATED, REVOKED) dan fingerprint SHA-256. Kolom
+        privateKeyEnvelope tidak pernah terekspos.
+      tags:
+        - Cryptography & Certificates
+      responses:
+        "200":
+          description: Daftar kunci publik berhasil diambil.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - keys
+                  - activeKeyId
+                properties:
+                  keys:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/PublicCryptoKey"
+                  activeKeyId:
+                    type:
+                      - string
+                      - "null"
+        "500":
+          $ref: "#/components/responses/JsonError"
+
+  /api/crypto/verify:
+    post:
+      operationId: verifyDigitalSignature
+      summary: Verifikasi tanda tangan digital Ed25519 secara fail-closed
+      description: >-
+        Memverifikasi tanda tangan Ed25519 terhadap registry kunci server.
+        Kunci berstatus ACTIVE atau ROTATED dapat memverifikasi tanda tangan
+        historis; kunci REVOKED (KEY_REVOKED), tidak ditemukan (KEY_NOT_FOUND),
+        atau payload termodifikasi (TAMPERED / INVALID_SIGNATURE) ditolak fail-closed.
+      tags:
+        - Cryptography & Certificates
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VerifySignatureInput"
+      responses:
+        "200":
+          description: Hasil verifikasi kriptografi fail-closed.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VerifySignatureResponse"
+        "400":
+          description: Parameter atau JSON masukan tidak valid (INVALID_INPUT).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VerifySignatureResponse"
+        "500":
+          $ref: "#/components/responses/JsonError"
+
+  /api/admin/keys:
+    get:
+      operationId: adminListSigningKeys
+      summary: Daftar kunci penandatanganan Ed25519 & ringkasan status (Khusus Admin)
+      description: >-
+        Mengambil seluruh metadata kunci publik Ed25519 dan ringkasan jumlah
+        ACTIVE, ROTATED, serta REVOKED. Tidak pernah mengembalikan privateKeyEnvelope.
+      tags:
+        - Admin Key Management
+      security:
+        - LegacySessionCookie: []
+      responses:
+        "200":
+          description: Daftar kunci dan ringkasan status berhasil diambil.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminKeysListResponse"
+        "403":
+          $ref: "#/components/responses/JsonError"
+        "500":
+          $ref: "#/components/responses/JsonError"
+
+  /api/admin/keys/rotate:
+    post:
+      operationId: adminRotateSigningKey
+      summary: Rotasi kunci Ed25519 secara atomik (Khusus Admin)
+      description: >-
+        Menandai seluruh kunci ACTIVE sebelumnya menjadi ROTATED (tetap sah
+        untuk verifikasi historis), membangkitkan pasangan kunci Ed25519 baru
+        yang dibungkus AEAD AES-256-GCM sebagai ACTIVE, dan mencatat event
+        CRYPTO_KEY_ROTATED pada AuditLog.
+      tags:
+        - Admin Key Management
+      security:
+        - LegacySessionCookie: []
+      responses:
+        "200":
+          description: Rotasi kunci berhasil.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminRotateKeyResponse"
+        "403":
+          $ref: "#/components/responses/JsonError"
+        "500":
+          $ref: "#/components/responses/JsonError"
+
+  /api/admin/keys/{keyId}/revoke:
+    parameters:
+      - name: keyId
+        in: path
+        required: true
+        description: Pengenal unik kunci Ed25519 yang akan dicabut.
+        schema:
+          type: string
+          example: riggisa-ed25519-20261222-a1b2c3d4e5f6
+    post:
+      operationId: adminRevokeSigningKey
+      summary: Cabut kunci Ed25519 ke status REVOKED secara permanen (Khusus Admin)
+      description: >-
+        Memvalidasi alasan pencabutan (reason, 5-500 karakter via Zod), mengubah
+        status kunci menjadi REVOKED sehingga semua verifikasi memakai keyId ini
+        ditolak (KEY_REVOKED), dan mencatat event CRYPTO_KEY_REVOKED di AuditLog.
+      tags:
+        - Admin Key Management
+      security:
+        - LegacySessionCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - reason
+              properties:
+                reason:
+                  type: string
+                  minLength: 5
+                  maxLength: 500
+                  example: Indikasi kompromi kunci pada server simulasi.
+      responses:
+        "200":
+          description: Kunci berhasil dicabut (REVOKED).
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - message
+                  - key
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  key:
+                    $ref: "#/components/schemas/PublicCryptoKey"
+        "400":
+          $ref: "#/components/responses/JsonError"
+        "403":
+          $ref: "#/components/responses/JsonError"
+        "404":
+          $ref: "#/components/responses/JsonError"
+        "500":
+          $ref: "#/components/responses/JsonError"
 
 components:
+  securitySchemes:
+    BetterAuthCookie:
+      type: apiKey
+      in: cookie
+      name: better-auth.session_token
+      description: Cookie sesi HttpOnly yang diterbitkan Better Auth 1.x.
+    LegacySessionCookie:
+      type: apiKey
+      in: cookie
+      name: sealed_bid_session
+      description: Cookie sesi JWT HS256 untuk alur bid commit/reveal dan Admin Vault.
+
   parameters:
     AuctionId:
       name: id
@@ -325,6 +695,14 @@ components:
         - REVEALED
         - TAMPERED_REJECTED
 
+    CryptoKeyStatus:
+      type: string
+      description: Status siklus hidup kunci penandatanganan Ed25519.
+      enum:
+        - ACTIVE
+        - ROTATED
+        - REVOKED
+
     PenggunaDTO:
       type: object
       required:
@@ -334,7 +712,7 @@ components:
         - role
       properties:
         id:
-          type: string
+          type: integer
         name:
           type: string
         email:
@@ -355,7 +733,9 @@ components:
         id:
           type: integer
         username:
-          type: string
+          type:
+            - string
+            - "null"
 
     Auction:
       type: object
@@ -455,6 +835,7 @@ components:
 
     CreateAuctionInput:
       type: object
+      additionalProperties: false
       required:
         - title
         - perfumeHouse
@@ -525,8 +906,9 @@ components:
 
     PatchAuctionInput:
       type: object
+      additionalProperties: false
       minProperties: 1
-      description: Minimal satu field wajib dikirim untuk pembaruan parsial.
+      description: Minimal satu field wajib dikirim untuk pembaruan parsial (z.strictObject).
       properties:
         title:
           type: string
@@ -627,6 +1009,361 @@ components:
             - "null"
           format: date-time
 
+    BidCommitInput:
+      type: object
+      required:
+        - auctionId
+        - commitmentHash
+      properties:
+        auctionId:
+          type: integer
+          minimum: 1
+        commitmentHash:
+          type: string
+          pattern: "^[a-fA-F0-9]{64}$"
+
+    SignedReceipt:
+      type: object
+      required:
+        - domain
+        - algorithm
+        - keyId
+        - fingerprintSha256
+        - signature
+        - payload
+        - canonicalPayload
+      properties:
+        domain:
+          type: string
+          example: BID_COMMIT_RECEIPT
+        algorithm:
+          type: string
+          example: Ed25519
+        keyId:
+          type: string
+        fingerprintSha256:
+          type: string
+          minLength: 64
+          maxLength: 64
+        signature:
+          type: string
+        payload:
+          type: object
+          additionalProperties: true
+        canonicalPayload:
+          type: string
+
+    BidCommitResponse:
+      type: object
+      required:
+        - success
+        - message
+        - commitmentHash
+        - signedReceipt
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        commitmentHash:
+          type: string
+        signedReceipt:
+          $ref: "#/components/schemas/SignedReceipt"
+
+    BidRevealInput:
+      type: object
+      required:
+        - auctionId
+        - bidAmount
+        - nonce
+      properties:
+        auctionId:
+          type: integer
+          minimum: 1
+        bidAmount:
+          type: integer
+          minimum: 1
+        nonce:
+          type: string
+          minLength: 1
+
+    BidRevealResponse:
+      type: object
+      required:
+        - success
+        - verified
+        - message
+        - details
+      properties:
+        success:
+          type: boolean
+        verified:
+          type: boolean
+        message:
+          type: string
+        details:
+          type: object
+          properties:
+            bidAmount:
+              type: integer
+            commitmentHash:
+              type: string
+            revealedAt:
+              type: string
+              format: date-time
+
+    FinalizeAuctionResponse:
+      type: object
+      required:
+        - success
+        - message
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        winner:
+          type: object
+          properties:
+            username:
+              type: string
+            amount:
+              type: integer
+            hash:
+              type: string
+        settlement:
+          type: object
+          properties:
+            keyId:
+              type: string
+            algorithm:
+              type: string
+              example: Ed25519
+            signature:
+              type: string
+            settledAt:
+              type: string
+              format: date-time
+
+    PublicCryptoKey:
+      type: object
+      required:
+        - keyId
+        - algorithm
+        - purpose
+        - status
+        - publicKeyPem
+        - fingerprintSha256
+        - createdAt
+      properties:
+        id:
+          type: integer
+        keyId:
+          type: string
+        algorithm:
+          type: string
+          example: Ed25519
+        purpose:
+          type: string
+          example: AUCTION_SIGNING
+        status:
+          $ref: "#/components/schemas/CryptoKeyStatus"
+        publicKeyPem:
+          type: string
+        fingerprintSha256:
+          type: string
+          minLength: 64
+          maxLength: 64
+        createdAt:
+          type: string
+          format: date-time
+        rotatedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        revokedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        revocationReason:
+          type:
+            - string
+            - "null"
+
+    VerifySignatureInput:
+      type: object
+      required:
+        - domain
+        - keyId
+        - signature
+      properties:
+        domain:
+          type: string
+          example: AUCTION_SETTLEMENT
+        keyId:
+          type: string
+        signature:
+          type: string
+        payload:
+          description: Objek payload yang diverifikasi (dikanonisasi ulang oleh server).
+        canonicalPayload:
+          type: string
+          description: Representasi JSON kanonik opsional untuk deteksi tampering silang.
+
+    VerifySignatureResponse:
+      type: object
+      required:
+        - valid
+      properties:
+        valid:
+          type: boolean
+        reason:
+          type: string
+          enum:
+            - KEY_NOT_FOUND
+            - KEY_REVOKED
+            - INVALID_SIGNATURE
+            - INVALID_INPUT
+            - TAMPERED
+        keyId:
+          type: string
+        keyStatus:
+          $ref: "#/components/schemas/CryptoKeyStatus"
+        algorithm:
+          type: string
+        fingerprintSha256:
+          type: string
+        revokedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        revocationReason:
+          type:
+            - string
+            - "null"
+        error:
+          type: string
+
+    WinnerCertificate:
+      type: object
+      required:
+        - certificateVersion
+        - issuer
+        - domain
+        - domainSeparationPrefix
+        - algorithm
+        - auction
+        - winner
+        - settlement
+        - generatedAt
+      properties:
+        certificateVersion:
+          type: string
+          example: "1.0"
+        issuer:
+          type: string
+          example: Riggisa Parfume Secrète
+        domain:
+          type: string
+          example: AUCTION_SETTLEMENT
+        domainSeparationPrefix:
+          type: string
+          example: RIGGISA_AUCTION_ED25519_V1
+        algorithm:
+          type: string
+          example: Ed25519
+        auction:
+          type: object
+          additionalProperties: true
+        winner:
+          type: object
+          additionalProperties: true
+        settlement:
+          type: object
+          required:
+            - keyId
+            - signature
+            - payload
+            - canonicalPayload
+          properties:
+            settledAt:
+              type:
+                - string
+                - "null"
+            keyId:
+              type: string
+            keyStatus:
+              type:
+                - string
+                - "null"
+            fingerprintSha256:
+              type:
+                - string
+                - "null"
+            publicKeyPem:
+              type:
+                - string
+                - "null"
+            signature:
+              type: string
+            payload:
+              type: object
+              additionalProperties: true
+            canonicalPayload:
+              type: string
+        generatedAt:
+          type: string
+          format: date-time
+
+    AdminKeysListResponse:
+      type: object
+      required:
+        - keys
+        - summary
+      properties:
+        keys:
+          type: array
+          items:
+            $ref: "#/components/schemas/PublicCryptoKey"
+        summary:
+          type: object
+          required:
+            - total
+            - active
+            - rotated
+            - revoked
+          properties:
+            total:
+              type: integer
+            active:
+              type: integer
+            rotated:
+              type: integer
+            revoked:
+              type: integer
+
+    AdminRotateKeyResponse:
+      type: object
+      required:
+        - success
+        - message
+        - rotatedKeyIds
+        - activeKey
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        rotatedKeyIds:
+          type: array
+          items:
+            type: string
+        activeKey:
+          $ref: "#/components/schemas/PublicCryptoKey"
+
     PaginationMeta:
       type: object
       required:
@@ -714,6 +1451,16 @@ components:
           type: string
           example: "2026-10-16T15:30"
 
+    SimpleError:
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          type: string
+        fraudDetected:
+          type: boolean
+
     ProblemDetails:
       type: object
       required:
@@ -761,7 +1508,7 @@ components:
           schema:
             $ref: "#/components/schemas/ProblemDetails"
     NotFound:
-      description: Resource tidak ditemukan.
+      description: Resource tidak ditemukan atau berada di luar cakupan kepemilikan.
       content:
         application/problem+json:
           schema:
@@ -790,3 +1537,9 @@ components:
         application/problem+json:
           schema:
             $ref: "#/components/schemas/ProblemDetails"
+    JsonError:
+      description: Galat terstruktur JSON dari endpoint internal aplikasi.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/SimpleError"

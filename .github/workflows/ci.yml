@@ -1,0 +1,99 @@
+name: Continuous Integration
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    name: Lint, Typecheck, Tests & Production Build
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: ci_user
+          POSTGRES_PASSWORD: ci_password
+          POSTGRES_DB: riggisa_uji
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DATABASE_URL: postgresql://ci_user:ci_password@localhost:5432/riggisa_uji?schema=public
+      BETTER_AUTH_SECRET: ci-only-better-auth-secret-minimum-32-chars-ok
+      BETTER_AUTH_URL: http://localhost:3000
+      ENCRYPTION_SECRET: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+      JWT_SECRET: ci-only-jwt-secret-not-for-production-32-chars
+      SANDI_UJI: SandiUjiCI2026!
+      CUACA_API_URL: https://api.open-meteo.com/v1/forecast
+      NEXT_TELEMETRY_DISABLED: "1"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Prepare synthetic .env.test for CI
+        run: |
+          cat > .env.test <<EOF
+          DATABASE_URL="${DATABASE_URL}"
+          BETTER_AUTH_SECRET="${BETTER_AUTH_SECRET}"
+          BETTER_AUTH_URL="${BETTER_AUTH_URL}"
+          ENCRYPTION_SECRET="${ENCRYPTION_SECRET}"
+          JWT_SECRET="${JWT_SECRET}"
+          SANDI_UJI="${SANDI_UJI}"
+          CUACA_API_URL="${CUACA_API_URL}"
+          EOF
+
+      - name: Generate Prisma Client
+        run: npx prisma generate
+
+      - name: Deploy Prisma migrations to riggisa_uji
+        run: npx prisma migrate deploy
+
+      - name: Verify test database guard
+        run: npx dotenv-cli -e .env.test -- tsx scripts/cek-db-uji.ts
+
+      - name: Run ESLint
+        run: npm run lint
+
+      - name: Run TypeScript typecheck
+        run: npx tsc --noEmit
+
+      - name: Run Vitest unit tests
+        run: npm run test:unit
+
+      - name: Run Vitest integration tests (DAL)
+        run: npm run test:integrasi
+
+      - name: Run Tugas 3 Cryptography tests (Ed25519 & Key Lifecycle)
+        run: npm run test:tugas3
+
+      - name: Run Tugas 1 Crypto tests (v0.1)
+        run: node --experimental-strip-types --test tests/crypto.test.ts
+
+      - name: Run Tugas 2 AEAD Integrity tests (v0.2)
+        run: node --experimental-strip-types tests/aead-integrity.test.ts
+
+      - name: Build Next.js production bundle
+        run: npm run build

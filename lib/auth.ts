@@ -9,7 +9,23 @@ import { catatKejadian, samarkanEmail } from "@/lib/log-keamanan";
 import { prisma } from "./prisma";
 import { unstable_rethrow } from "next/navigation";
 
+const betterAuthBaseURL =
+  process.env.BETTER_AUTH_URL ||
+  (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : undefined);
+
+const betterAuthTrustedOrigins = [
+  process.env.BETTER_AUTH_URL,
+  process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : undefined,
+  process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : undefined,
+].filter((origin): origin is string => Boolean(origin));
+
 export const auth = betterAuth({
+  ...(betterAuthBaseURL ? { baseURL: betterAuthBaseURL } : {}),
+  ...(betterAuthTrustedOrigins.length > 0
+    ? { trustedOrigins: betterAuthTrustedOrigins }
+    : {}),
   database: prismaAdapter(prisma, { provider: "postgresql" }),
   emailAndPassword: {
     enabled: true,
