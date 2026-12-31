@@ -63,6 +63,7 @@ export function Navbar() {
   const [showDemoModal, setShowDemoModal] = useState(false);
   const [showCryptoModal, setShowCryptoModal] = useState(false);
   const [demoLoading, setDemoLoading] = useState(false);
+  const [demoError, setDemoError] = useState<string | null>(null);
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
@@ -82,10 +83,18 @@ export function Navbar() {
   }, [moreOpen]);
 
   const handleQuickLogin = async (identifier: string) => {
+    setDemoError(null);
     setDemoLoading(true);
-    const pass = identifier.includes("admin") ? "AdminSecret123!" : "BidderSecret123!";
-    await login(identifier, pass);
+    const pass =
+      identifier.includes("admin") || identifier.includes("curator")
+        ? "AdminSecret123!"
+        : "BidderSecret123!";
+    const res = await login(identifier, pass);
     setDemoLoading(false);
+    if (!res.success) {
+      setDemoError(res.error || "Login gagal. Silakan coba lagi.");
+      return;
+    }
     setShowDemoModal(false);
   };
 
@@ -457,7 +466,10 @@ export function Navbar() {
             {/* ⬇️ Tombol tutup: tombol ikon saja → wajib aria-label */}
             <button
               type="button"
-              onClick={() => setShowDemoModal(false)}
+              onClick={() => {
+                setDemoError(null);
+                setShowDemoModal(false);
+              }}
               aria-label="Tutup dialog"
               className={`absolute top-4 right-4 text-[#6B5D50] hover:text-[#231B16] rounded-sm ${focusRing}`}
             >
@@ -473,6 +485,16 @@ export function Navbar() {
             <p className="text-xs text-[#6B5D50] mb-5 leading-relaxed">
               Pilih akun pra-konfigurasi di bawah untuk memudahkan presentasi atau evaluasi sistem kriptografi sealed-bid:
             </p>
+
+            {demoError && (
+              <div
+                role="alert"
+                className="mb-4 flex items-start gap-2 rounded-xl border border-rose-300 bg-rose-50 p-3 text-xs text-rose-700"
+              >
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>{demoError}</span>
+              </div>
+            )}
 
             <div className="space-y-3">
               {/* Admin Button */}

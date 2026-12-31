@@ -12,6 +12,13 @@ export async function getPublicAuctions() {
   cacheLife("hours");
   cacheTag("auctions");
 
+  if (process.env.DATABASE_URL?.includes("build_dummy")) {
+    return {
+      items: [],
+      fetchedAt: new Date().toISOString(),
+    };
+  }
+
   const auctions = await prisma.auction.findMany({
     orderBy: { id: "asc" },
     include: {
