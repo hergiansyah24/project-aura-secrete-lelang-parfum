@@ -1,6 +1,6 @@
-# Kebijakan Keamanan, Matriks Akses (RBAC), dan Evaluasi Risiko (`v0.3`)
+# Kebijakan Keamanan, Matriks Akses (RBAC), dan Evaluasi Risiko (`v1.0`)
 
-Dokumen ini untuk menyelesaikan tugas 3 pemrograman web yang mendefinisikan kontrol keamanan, matriks otorisasi berbasis peran (*Role-Based Access Control* / RBAC), analisis risiko berbasis **OWASP Top 10:2025**, laporan hasil pengujian keamanan, serta risiko residual pada aplikasi **Riggisa parfume Secrète** (`lelang-parfume`).
+Dokumen ini mendefinisikan kontrol keamanan, matriks otorisasi berbasis peran (*Role-Based Access Control* / RBAC), analisis risiko berbasis **OWASP Top 10:2025**, hasil pengujian keamanan otomatis, verifikasi ulang pasca-integrasi rilis **`v1.0`**, serta risiko residual pada aplikasi **Riggisa Parfume Secrète** (`lelang-parfume`).
 
 ---
 
@@ -86,14 +86,52 @@ Dokumen teknis lengkap pengujian otomatis tersedia pada [docs/praktikum/modul-12
 
 ---
 
-## 6. Keterbatasan Implementasi & Risiko Residual
+## 6. Verifikasi Ulang Keamanan Pasca-Integrasi (`v1.0`)
+
+Menjelang rilis final **`v1.0`** yang mengintegrasikan fitur Pengembangan Aplikasi Web (PAW), Kriptografi Kunci Publik Ed25519 (Tugas 3 / `v0.3`), dan Keamanan Komputasi dan Siber (KKS / Container Hardening), dilakukan verifikasi ulang menyeluruh terhadap lima area kritis:
+
+### 6.1 Kontrol RBAC Manajemen Kunci Ed25519 & Perlindungan Envelope (*Fail-Closed*)
+- **Proteksi Endpoint Administrasi Kunci**: Seluruh endpoint manajemen siklus hidup kunci (`GET /api/admin/keys`, `POST /api/admin/keys/rotate`, dan `POST /api/admin/keys/[keyId]/revoke`) memeriksa sesi aktif melalui `getCurrentUser()` dan menegakkan otorisasi peran admin (`role === "admin" || role === "ADMIN"`); permintaan tanpa sesi maupun dari non-admin ditolak `403 Forbidden`.
+- **Validasi Input & Jejak Audit**: Endpoint pencabutan kunci memvalidasi parameter `reason` secara ketat menggunakan Zod (5–500 karakter) dan mencatat setiap peristiwa siklus hidup kunci (`CRYPTO_KEY_GENERATED`, `CRYPTO_KEY_ROTATED`, `CRYPTO_KEY_REVOKED`) serta verifikasi sertifikat (`AUCTION_CERTIFICATE_VERIFIED`) ke tabel `audit_logs`.
+- **Kerahasiaan Kunci Privat (*Envelope Encryption*)**: Kunci privat Ed25519 tidak pernah disimpan sebagai teks polos di database maupun diekspos pada API publik (`GET /api/crypto/public-keys`, `GET /api/auctions/[id]/certificate`, `GET /api/admin/keys`). Kunci privat dibungkus menggunakan AEAD AES-256-GCM (`lib/crypto.ts`) dengan AAD terikat `keyId:<keyId>|purpose:<purpose>`.
+- **Verifikasi *Fail-Closed***: `verifyWithKeyRegistry()` pada `lib/key-manager.ts` hanya menerima tanda tangan dari kunci berstatus `ACTIVE` atau `ROTATED` (untuk verifikasi sertifikat historis pasca-rotasi). Kunci berstatus `REVOKED` ditolak *fail-closed* dengan kode `KEY_REVOKED`, kunci tak dikenal ditolak dengan `KEY_NOT_FOUND`, dan modifikasi pada payload, signature, maupun envelope ditolak *fail-closed* (terverifikasi 13/13 skenario melalui `npm run test:tugas3`).
+
+### 6.2 Verifikasi Kontrol Akses Lintas Peran (`v1.0`)
+| Peran / Kondisi | Target Permintaan | Status Diharapkan & Aktual | Verifikasi Tambahan |
+|---|---|:---:|---|
+| **Anonim (Tanpa Sesi)** | `GET /dasbor` | Redirect `/masuk` | Proteksi ganda `proxy.ts` + `sesiWajib()` di `lib/dal.ts` |
+| **Anonim (Tanpa Sesi)** | `POST /api/v1/auctions` & `GET /api/v1/pengguna` | **`401 Unauthorized`** | Format RFC 9457; tidak ada baris baru yang ditulis ke basis data |
+| **`PENGGUNA` (`pengguna1`)** | `GET /api/v1/pengguna` | **`403 Forbidden`** | Respons ditolak dan tidak membocorkan alamat email akun mana pun |
+| **`PENGGUNA` (`pengguna1`)** | `PATCH /api/v1/auctions/9002` (milik `pengguna2`) | **`404 Not Found`** | Pencegahan IDOR & enumerasi ID; baris milik `pengguna2` tetap utuh dan kejadian dicatat `akses_ditolak` |
+| **`ADMIN`** | `GET /api/v1/pengguna` | **`200 OK`** | Kontrol positif; respons hanya berisi DTO minimal tanpa `passwordHash` atau ciphertext PII |
+
+Seluruh kontrol akses di atas terverifikasi secara otomatis melalui `lib/otorisasi.test.ts` (13/13), `app/dasbor/actions.test.ts` (8/8 + Uji Merah 1), `tests/integrasi/dal-item.test.ts` (4/4 + Uji Merah 2), dan `e2e/akses.spec.ts` (7/7 Playwright).
+
+### 6.3 Audit Zero-Secrets & Konfigurasi Produksi (`v1.0`)
+- **Transport & Hosting Produksi**: Aplikasi berjalan pada domain produksi HTTPS **Vercel** (`https://project-aura-secrete-lelang-parfum.vercel.app`) dan terhubung ke **Neon PostgreSQL** (`AWS ap-southeast-1`) melalui koneksi terenkripsi SSL/TLS (`sslmode=require`). Detail lengkap terdokumentasi di [docs/deployment.md](./deployment.md).
+- **Header Keamanan HTTP**: Konfigurasi `next.config.ts` aktif secara global di produksi (`Content-Security-Policy`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, dan `poweredByHeader: false`).
+- **Audit Zero-Secrets**: Pemeriksaan repositori memastikan tidak ada blok kunci privat PEM, nilai asli `ENCRYPTION_SECRET`/`JWT_SECRET`/`BETTER_AUTH_SECRET`, connection string berkredensial, maupun PII nyata yang tersimpan di berkas terlacak Git. Berkas `.env`, `.env.local`, dan `.env.test` diabaikan oleh `.gitignore`; hanya templat kosong `.env.example` dan `.env.test.example` yang berada di repositori.
+
+### 6.4 Perbaikan Container Hardening (`Dockerfile` & Scan Trivy)
+- **Prinsip *Least Privilege***: [Dockerfile](../Dockerfile) menggunakan *multi-stage build* `node:22-alpine` dan menjalankan aplikasi sebagai pengguna non-root `nextjs` (`UID 1001` / `GID 1001`) dengan `HEALTHCHECK` internal, sementara [compose.yaml](../compose.yaml) menegakkan `cap_drop: ALL`, `no-new-privileges:true`, `read_only: true`, `tmpfs: /tmp`, jaringan `internal: true`, dan tanpa publikasi port host (teruji 4/4 melalui `npm run test:container` dan runtime check di [.github/workflows/container-security.yml](../.github/workflows/container-security.yml)).
+- **Mitigasi CVE CRITICAL `cross-spawn@7.0.6` (`CVE-2026-137199`)**: Pada tahap `runner` di [Dockerfile](../Dockerfile) sebelum beralih ke `USER nextjs`, ditambahkan penghapusan paket manajer bawaan image (`/usr/local/lib/node_modules/npm`, `/usr/local/bin/npm`, `/usr/local/bin/npx`, `/usr/local/lib/node_modules/corepack`, `/usr/local/bin/corepack`) karena runtime produksi hanya mengeksekusi `node server.js`. Langkah ini memperkecil *attack surface* container dan menghilangkan temuan `CVE-2026-137199` pada pemindaian Trivy.
+
+---
+
+## 7. Keterbatasan Implementasi & Risiko Residual (`v1.0`)
 
 1. **Koeksistensi Sistem Autentikasi Ganda (Better Auth & JWT Legacy)**:
-   - *Keterbatasan*: Rute autentikasi lama (`/api/auth/login`, `/api/auth/register`) berbasis JWT (`jose` dengan cookie `sealed_bid_session` dan peran `bidder`/`admin`) masih dipertahankan berdampingan dengan Better Auth (`PENGGUNA`/`ADMIN`) demi kompatibilitas mundur dengan alur lelang Milestone 2.
-   - *Rencana Mitigasi (Final Project)*: Melakukan migrasi penuh seluruh endpoint penawaran (`commit`/`reveal`) agar hanya menggunakan satu sumber sesi dari Better Auth dan menonaktifkan endpoint JWT legacy.
+   - *Keterbatasan*: Rute autentikasi lama (`/login`, `/api/auth/login`, `/api/auth/register`) berbasis JWT (`jose` dengan cookie `sealed_bid_session` dan peran `bidder`/`admin`) masih berjalan berdampingan dengan Better Auth (`/masuk`, `/dasbor`, `/api/v1/*`, peran `PENGGUNA`/`ADMIN`) demi menjaga kompatibilitas penuh alur lelang sealed-bid dan tombol pintasan demo.
+   - *Risiko Residual & Rencana Pasca-`v1.0`*: Dua mekanisme sesi menambah kompleksitas pemeliharaan; pada rilis `v1.1+` direncanakan penyatuan penuh seluruh rute `/api/bids/*` dan `/api/admin/*` agar memakai satu sumber sesi Better Auth.
 2. **Sifat Pemeriksaan Optimistik pada `proxy.ts`**:
-   - *Keterbatasan*: `proxy.ts` hanya memvalidasi keberadaan cookie sesi di lapisan edge untuk pengalihan cepat, sehingga cookie palsu tetap lolos dari proxy sebelum akhirnya ditolak oleh `sesiWajib()` di Data Access Layer (`lib/dal.ts`).
-   - *Risiko Residual*: Setiap halaman privat baru yang ditambahkan di masa depan wajib memanggil `sesiWajib()` atau `ambilSesi()` di sisi server agar tidak hanya bergantung pada proxy.
-3. **Pembatasan Laju (*Rate Limiting*) Berbasis Memori**:
-   - *Keterbatasan*: Implementasi `lib/rate-limiter.ts` menyimpan penghitung percobaan di memori proses Node.js lokal, yang akan ter-reset saat server di-restart atau tidak sinkron jika aplikasi dijalankan dalam beberapa replika container.
-   - *Rencana Mitigasi (Final Project)*: Menggunakan penyimpanan terdistribusi seperti Redis untuk *rate limiting* dan pencatatan sesi aktif pada lingkungan produksi.
+   - *Keterbatasan*: `proxy.ts` hanya memvalidasi keberadaan cookie sesi di lapisan tepi untuk pengalihan cepat, sehingga validasi kriptografis/database tetap sepenuhnya bergantung pada `sesiWajib()` dan `ambilSesi()` di Data Access Layer (`lib/dal.ts`).
+   - *Risiko Residual*: Setiap halaman atau endpoint privat baru di masa depan wajib memanggil guard DAL di sisi server dan diuji lewat tes otorisasi negatif.
+3. **Pembatasan Laju (*Rate Limiting*) Berbasis Memori pada Lingkungan Serverless**:
+   - *Keterbatasan*: `lib/rate-limiter.ts` menyimpan penghitung jendela geser di memori proses Node.js, yang tidak dibagikan antar-instance serverless Vercel dan ter-reset saat *cold start*.
+   - *Risiko Residual & Rencana Pasca-`v1.0`*: Cukup untuk beban demo/evaluasi akademik, namun untuk lalu lintas produksi berskala besar perlu ditingkatkan menggunakan Redis terdistribusi (mis. Upstash Redis) atau Vercel Firewall Rate Limiting.
+4. **Master Key Encryption Key (`ENCRYPTION_SECRET`) Tunggal di Environment Variable**:
+   - *Keterbatasan*: Pembungkusan kunci privat Ed25519 dan PII bergantung pada satu variabel `ENCRYPTION_SECRET` yang dikelola di Vercel Environment Variables tanpa rotasi KEK otomatis.
+   - *Risiko Residual & Rencana Pasca-`v1.0`*: Untuk standar finansial/enterprise, pengelolaan KEK dapat dipindahkan ke Cloud KMS/HSM dengan fitur *envelope re-wrapping* berkala.
+5. **Direktif `'unsafe-inline'` pada Content-Security-Policy**:
+   - *Keterbatasan*: `next.config.ts` masih menyertakan `'unsafe-inline'` pada `script-src` dan `style-src` demi kompatibilitas hidrasi skrip bawaan Next.js dan utilitas gaya.
+   - *Risiko Residual & Rencana Pasca-`v1.0`*: Tetap dikompensasi dengan larangan total `dangerouslySetInnerHTML` dan auto-escaping React, namun idealnya ditingkatkan ke CSP dinamis berbasis *nonce* per permintaan pada rilis lanjutan.
